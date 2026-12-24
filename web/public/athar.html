@@ -15,6 +15,7 @@
 *{box-sizing:border-box;margin:0}
 body{background:var(--bg);color:var(--text);font-family:"Plex",Tahoma,sans-serif;line-height:1.7;min-height:100vh}
 main{max-width:1120px;margin:auto;padding:40px 24px 56px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:56px;align-items:start}
+#logo{display:block;width:170px;height:auto;margin-bottom:20px}
 .event{color:#3fd6c1;font-weight:700;font-size:15px}
 h1{font-size:clamp(38px,6vw,60px);line-height:1.25;margin:4px 0 8px}
 .lead{color:var(--soft);font-size:17px;max-width:32em;margin-bottom:28px}
@@ -49,9 +50,10 @@ canvas{display:block;width:100%;height:auto;border-radius:14px;border:1px solid 
 <body>
 <main>
 <section>
+  <img id="logo" src="/athar-logo.png" alt="جامعة الملك سعود" width="170" height="65">
   <p class="event">ملتقى تمكين X 2027</p>
   <h1>بصمة أثر</h1>
-  <p class="lead">اكتب اسمك والتزامك، ليُرسم لك حرف X لا يشبه غيره. كل حرف من اسمك نقطة ضوء فيه.</p>
+  <p class="lead">اكتب اسمك والتزامك، ليُرسم لك حرف X لا يشبه غيره، تتوزع عليه حروف اسمك.</p>
   <div class="field"><label for="name">اسمك</label><input type="text" id="name" maxlength="32" autocomplete="name" placeholder="مثال: نورة العتيبي"></div>
   <fieldset class="field"><legend>المحور الأقرب إليك</legend><div class="themes" id="themes"></div></fieldset>
   <div class="field"><label for="pledge">الأثر الذي ألتزم به <span class="count" id="count"></span></label>
