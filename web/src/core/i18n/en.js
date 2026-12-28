@@ -272,6 +272,10 @@ export default {
         f_bind_dn: 'Bind DN', f_bind_password: 'Service account password', f_base_dn: 'Base DN', f_user_filter: 'User filter', f_domain: 'Domain', f_insecure_tls: 'Skip certificate check (testing only)',
         f_host: 'Host', f_port: 'Port', f_user: 'User', f_password: 'Password', f_from: 'From', f_provider: 'Provider', f_method: 'Method', f_content_type: 'Content type', f_auth_header: 'Auth header',
         f_auth_prefix: 'Key prefix', f_api_key: 'API key', f_sender: 'Sender name', f_body_template: 'Request template', f_events: 'Events', f_secret: 'Signing secret', f_base_url: 'Service URL', f_model: 'Model',
+        k_zoom: 'Zoom Events', d_zoom: 'Import in-person registrants and report check-ins to Zoom', zoom_sync: 'Sync now', zoom_hook: 'Webhook URL for the Zoom app:',
+        zoom_counts: 'Registrants: {tickets} · Reported check-ins: {done} · Pending: {pending} · Failed: {failed}', zoom_synced: 'Synced: {added} new, {removed} cancelled, {total} total', zoom_skipped: 'Not synced: the event has ended or was cancelled.',
+        zoom_hint: 'Create a Server-to-Server OAuth app in the Zoom Marketplace with these scopes. Save the integration first, then copy the webhook URL from its card into the app. Without a webhook, it syncs every 5 minutes.',
+        f_account_id: 'Account ID', f_webhook_secret: 'Webhook Secret Token (optional)', f_zoom_event_id: 'Zoom event ID', f_ticket_type_id: 'In-person ticket type ID', f_session_id: 'Zoom session ID (optional)', f_event_id: 'Event in Tanzeem', f_send_card: 'Email the entry card to each new registrant',
         o_log: 'Log only (testing)', o_http: 'HTTP API', o_builtin: 'Built-in (local algorithms)', o_openai_compatible: 'OpenAI-compatible language model (on-premises)',
     },
     settings: {

@@ -343,7 +343,7 @@ CREATE INDEX IF NOT EXISTS notif_status ON notifications (status, created_at);
 
 CREATE TABLE IF NOT EXISTS integrations (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    kind TEXT NOT NULL CHECK (kind IN ('smtp','sms','ldap','oidc','calendar','webhook','ai')),
+    kind TEXT NOT NULL CHECK (kind IN ('smtp','sms','ldap','oidc','calendar','webhook','ai','zoom')),
     name TEXT NOT NULL,
     config_enc TEXT NOT NULL DEFAULT '',
     enabled INTEGER NOT NULL DEFAULT 1,
@@ -370,6 +370,34 @@ CREATE TABLE IF NOT EXISTS webhook_deliveries (
     next_at INTEGER NOT NULL,
     last_status INTEGER,
     created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+-- Zoom Events: التذاكر المسحوبة، وطابور إبلاغ زوم بالحضور
+CREATE TABLE IF NOT EXISTS zoom_tickets (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    integration_id INTEGER NOT NULL REFERENCES integrations(id) ON DELETE CASCADE,
+    ticket_id TEXT NOT NULL,
+    event_id INTEGER NOT NULL REFERENCES events(id) ON DELETE CASCADE,
+    visitor_id INTEGER NOT NULL REFERENCES visitors(id) ON DELETE CASCADE,
+    email TEXT NOT NULL COLLATE NOCASE,
+    created_reg INTEGER NOT NULL DEFAULT 0,
+    active INTEGER NOT NULL DEFAULT 1,
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    UNIQUE (integration_id, ticket_id)
+);
+CREATE INDEX IF NOT EXISTS zoom_tickets_visitor ON zoom_tickets (event_id, visitor_id);
+CREATE TABLE IF NOT EXISTS zoom_checkins (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    integration_id INTEGER NOT NULL REFERENCES integrations(id) ON DELETE CASCADE,
+    visitor_id INTEGER NOT NULL REFERENCES visitors(id) ON DELETE CASCADE,
+    email TEXT NOT NULL COLLATE NOCASE,
+    status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','done','failed')),
+    attempts INTEGER NOT NULL DEFAULT 0,
+    next_at INTEGER NOT NULL,
+    error TEXT,
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    done_at TEXT,
+    UNIQUE (integration_id, visitor_id)
 );
 
 CREATE TABLE IF NOT EXISTS api_keys (
@@ -446,6 +474,24 @@ function migrate(db) {
     for (const [table, col, type] of COLUMNS) {
         if (!db.prepare(`PRAGMA table_info(${table})`).all().some((c) => c.name === col)) db.exec(`ALTER TABLE ${table} ADD COLUMN ${col} ${type}`);
     }
+    widenIntegrationKinds(db);
+}
+
+/** قيد CHECK لا يُعدّل في SQLite: يُعاد بناء جدول التكاملات مرة واحدة ليقبل النوع zoom، مع بقاء كل الصفوف ومعرّفاتها. */
+function widenIntegrationKinds(db) {
+    const { sql } = db.prepare("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'integrations'").get();
+    if (sql.includes("'zoom'")) return;
+    const next = sql.replace(/^CREATE TABLE\s+"?integrations"?/i, 'CREATE TABLE integrations_new').replace("'ai')", "'ai','zoom')");
+    db.exec('PRAGMA foreign_keys = OFF');
+    try {
+        tx(db, () => {
+            db.exec(next);
+            db.exec('INSERT INTO integrations_new SELECT * FROM integrations');
+            db.exec('DROP TABLE integrations');
+            db.exec('ALTER TABLE integrations_new RENAME TO integrations');
+            if (db.prepare('PRAGMA foreign_key_check').all().length) throw new Error('integrations migration: foreign key check failed');
+        });
+    } finally { db.exec('PRAGMA foreign_keys = ON'); }
 }
 
 /** تنفيذ داخل معاملة. */

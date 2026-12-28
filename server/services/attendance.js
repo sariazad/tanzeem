@@ -132,6 +132,7 @@ export function makeAttendance(app) {
         app.hub?.publish(`${subjectType}:${subjectId}`, 'attendance', payload);
         app.hub?.publish('dashboard', 'attendance', payload);
         app.integrations.emit(`attendance.${direction}`, { subject_type: subjectType, subject_id: subjectId, visitor_id: visitorId, method: payload.method, gate: payload.gate, at });
+        if (direction === 'in' && subjectType === 'event') app.zoom?.onCheckin(subjectId, visitorId);
         if (zoneId) checkZone(subjectType, subjectId, zoneId);
         if (subjectType === 'event' && subject.capacity > 0 && s.inside >= subject.capacity * 0.9) {
             app.notify('event_crowded', s.inside >= subject.capacity ? 'critical' : 'high', { subject: subject.title_ar, inside: s.inside, capacity: subject.capacity }, 'events', subjectId, { dedupe: `crowd:${subjectId}`, minutes: 20 });

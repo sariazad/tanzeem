@@ -15,6 +15,7 @@ import { can, scopeOf, DEFAULT_ROLES } from '../shared/permissions.js';
 import { RESOURCES } from '../shared/resources.js';
 import { defaultDesign } from '../shared/badge.js';
 import { makeIntegrations, registerIntegrations } from './services/integrations.js';
+import { makeZoom, registerZoom } from './services/zoom.js';
 import { makeAttendance, registerAttendance } from './services/attendance.js';
 import { makeEvents, registerEvents } from './services/events.js';
 import { makeVisitors, registerPeople } from './services/people.js';
@@ -57,6 +58,7 @@ export function createApp(opts = {}) {
     app.auth = makeAuth(app);
     app.resources = makeResources(app);
     app.integrations = makeIntegrations(app);
+    app.zoom = makeZoom(app);
     app.attendance = makeAttendance(app);
     app.visitors = makeVisitors(app);
     app.events = makeEvents(app);
@@ -70,6 +72,7 @@ export function createApp(opts = {}) {
     const r = new Router();
     registerAdmin(r, app);
     registerIntegrations(r, app);
+    registerZoom(r, app);
     registerAttendance(r, app);
     registerEvents(r, app);
     registerPeople(r, app);
@@ -221,7 +224,7 @@ export function createApp(opts = {}) {
     };
 }
 
-export const VERSION = '1.0.0';
+export const VERSION = '1.2.0';
 
 /** القيم الأساسية عند أول تشغيل: الأدوار، القالب الافتراضي للبطاقة، والهوية. */
 function bootstrap(app) {
@@ -247,6 +250,7 @@ async function tick(app) {
     const { db } = app;
     app.devices.sweep();
     await app.integrations.deliverWebhooks();
+    app.zoom.tick().catch((e) => app.log({ level: 'error', msg: `zoom: ${e.message}` }));
     const now = new Date().toISOString();
     for (const inv of all(db, "SELECT * FROM invitations WHERE remind_at IS NOT NULL AND remind_at <= ? AND reminded_at IS NULL AND status IN ('sent','confirmed') LIMIT 50", now)) {
         if (inv.channel === 'none') { run(db, "UPDATE invitations SET reminded_at = datetime('now') WHERE id = ?", inv.id); continue; }

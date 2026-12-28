@@ -5,10 +5,11 @@ import nodemailer from 'nodemailer';
 import { one, all, run } from '../db.js';
 import { fail, readJson, send } from '../http.js';
 import { decrypt, randomToken, sha256 } from '../security.js';
+import { validateZoomConfig } from './zoom.js';
 
-export const INTEGRATION_KINDS = ['smtp', 'sms', 'ldap', 'oidc', 'calendar', 'webhook', 'ai'];
+export const INTEGRATION_KINDS = ['smtp', 'sms', 'ldap', 'oidc', 'calendar', 'webhook', 'ai', 'zoom'];
 /** الحقول السرية لا تُعاد للواجهة أبداً. */
-const SECRET_KEYS = ['password', 'pass', 'client_secret', 'bind_password', 'api_key', 'secret', 'token'];
+const SECRET_KEYS = ['password', 'pass', 'client_secret', 'bind_password', 'api_key', 'secret', 'token', 'webhook_secret'];
 export const WEBHOOK_EVENTS = ['attendance.in', 'attendance.out', 'invitation.confirmed', 'invitation.declined', 'visit.approved', 'visit.status', 'event.status', 'visitor.blocked_attempt'];
 
 export function makeIntegrations(app) {
@@ -258,6 +259,8 @@ export function makeIntegrations(app) {
             } else if (row.kind === 'ai') {
                 if (c.provider !== 'openai_compatible') message = 'builtin';
                 else { const r = await aiComplete('Reply with OK', { max: 5 }); if (!r) throw new Error('no response'); message = 'model replied'; }
+            } else if (row.kind === 'zoom') {
+                message = await app.zoom.test(c);
             }
             logIt(row.id, true, 'test', message);
             return { ok: true, message };
@@ -267,7 +270,7 @@ export function makeIntegrations(app) {
         }
     }
 
-    return { config, decode, masked, sendMail, sendSms, ldapAuthenticate, ldapSearch, provisionUser, oidcDiscovery, oidcExchange, emit, deliverWebhooks, ics, aiComplete, test };
+    return { config, decode, masked, logIt, sendMail, sendSms, ldapAuthenticate, ldapSearch, provisionUser, oidcDiscovery, oidcExchange, emit, deliverWebhooks, ics, aiComplete, test };
 }
 
 const maskEmail = (e) => String(e || '').replace(/^(.{2}).*(@.*)$/, '$1•••$2');
@@ -297,6 +300,7 @@ export function registerIntegrations(r, app) {
         if (kind === 'calendar' && !cfg.feed_token) cfg.feed_token = randomToken(18);
         if (kind === 'webhook' && !cfg.secret) cfg.secret = randomToken(24);
         if (kind === 'webhook' && cfg.url && !/^https?:\/\//.test(cfg.url)) fail(422, 'invalid', { errors: [{ field: 'url', code: 'url' }] });
+        if (kind === 'zoom') validateZoomConfig(db, cfg);
         const name = String(body.name || before?.name || kind).slice(0, 100);
         const enabled = body.enabled === undefined ? (before?.enabled ?? 1) : body.enabled ? 1 : 0;
         let newId = id;
