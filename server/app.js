@@ -249,6 +249,7 @@ function bootstrap(app) {
 async function tick(app) {
     const { db } = app;
     app.devices.sweep();
+    app.attendance.resetDaily();
     await app.integrations.deliverWebhooks();
     app.zoom.tick().catch((e) => app.log({ level: 'error', msg: `zoom: ${e.message}` }));
     const now = new Date().toISOString();

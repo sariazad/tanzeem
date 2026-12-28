@@ -23,7 +23,7 @@ export default {
     f: {
         title: 'العنوان', title_ar: 'العنوان (عربي)', title_en: 'العنوان (إنجليزي)', name: 'الاسم', name_ar: 'الاسم (عربي)', name_en: 'الاسم (إنجليزي)', org_id: 'الجهة', type: 'النوع', status: 'الحالة',
         starts_at: 'البداية', ends_at: 'النهاية', venue_id: 'الموقع / القاعة', location: 'المكان', capacity: 'السعة', audience: 'الفئة المستهدفة', description: 'الوصف', form_id: 'نموذج التسجيل',
-        badge_template_id: 'قالب البطاقة', organizer_id: 'المنظم المسؤول', open_registration: 'السماح بالتسجيل الفوري', archived: 'مؤرشفة', event_id: 'الفعالية', day: 'اليوم', track: 'المسار',
+        badge_template_id: 'قالب البطاقة', organizer_id: 'المنظم المسؤول', open_registration: 'السماح بالتسجيل الفوري', daily_reset: 'دخول جديد كل يوم (تصفير الموجودين يومياً 4 فجراً)', archived: 'مؤرشفة', event_id: 'الفعالية', day: 'اليوم', track: 'المسار',
         hall: 'القاعة', speaker_ids: 'المتحدثون', featured: 'جلسة مميزة', purpose: 'الغرض', host_name: 'المضيف', host_user_id: 'المضيف (مستخدم)', notes: 'ملاحظات', org_name: 'الجهة / المنشأة',
         job_title: 'المسمى الوظيفي', category: 'التصنيف', phone: 'الجوال', email: 'البريد الإلكتروني', national_id: 'رقم الهوية / الإقامة', national_id_last4: 'آخر 4 أرقام', photo: 'الصورة',
         interests: 'الاهتمامات', blocked: 'محظور', block_reason: 'سبب الحظر', kind: 'النوع', code: 'الرمز', parent_id: 'الجهة الأم', address: 'العنوان', map_w: 'عرض المخطط', map_h: 'ارتفاع المخطط',

@@ -115,6 +115,7 @@ CREATE TABLE IF NOT EXISTS events (
     badge_template_id INTEGER REFERENCES badge_templates(id) ON DELETE SET NULL,
     organizer_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
     open_registration INTEGER NOT NULL DEFAULT 1,
+    daily_reset INTEGER NOT NULL DEFAULT 0,
     archived INTEGER NOT NULL DEFAULT 0,
     page TEXT,
     created_by INTEGER,
@@ -469,7 +470,7 @@ export function openDb(file = config.dbFile) {
 }
 
 /** ترحيلات إضافية لقواعد قائمة: أعمدة جديدة تُضاف دون مساس بالبيانات. */
-const COLUMNS = [['events', 'page', 'TEXT'], ['zoom_tickets', 'qr_key', 'TEXT'], ['zoom_tickets', 'qr_fp', 'TEXT']];
+const COLUMNS = [['events', 'page', 'TEXT'], ['events', 'daily_reset', 'INTEGER NOT NULL DEFAULT 0'], ['zoom_tickets', 'qr_key', 'TEXT'], ['zoom_tickets', 'qr_fp', 'TEXT']];
 function migrate(db) {
     for (const [table, col, type] of COLUMNS) {
         if (!db.prepare(`PRAGMA table_info(${table})`).all().some((c) => c.name === col)) db.exec(`ALTER TABLE ${table} ADD COLUMN ${col} ${type}`);

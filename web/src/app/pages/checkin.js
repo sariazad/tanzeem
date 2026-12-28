@@ -5,6 +5,7 @@ import { t, fmtNum, fmtTime, pick, opt } from '../../core/i18n.js';
 import { api, post } from '../../core/api.js';
 import { toast, errText, beep, avatar, empty, badge } from '../../core/ui.js';
 import { startScanner } from '../../core/scanner.js';
+import { dayStart } from '../../../../shared/day.js';
 import { printSvg } from '../../core/printing.js';
 import { pageHead } from '../main.js';
 
@@ -120,9 +121,11 @@ export default async function checkin({ root, query, ws, can }) {
         const e = pack.entries.find((x) => x.f === fp);
         if (!e) { drawOffline(); return showResult({ ok: false, code: 'invalid_qr' }, { offline: true }); }
         if (e.b) return showResult({ ok: false, code: 'blocked', visitor: { name_ar: e.n, name_en: e.ne, org_name: e.o, category: e.c } }, { offline: true });
+        if (pack.daily && e.i && (e.t || pack.generated_at) < dayStart()) e.i = 0; // دخول يوم سابق
         let dir = st.direction === 'auto' ? (e.i ? 'out' : 'in') : st.direction;
         if (dir === 'in' && e.i) return showResult({ ok: false, code: 'already_inside', visitor: { name_ar: e.n, name_en: e.ne, org_name: e.o, category: e.c } }, { offline: true });
         e.i = dir === 'in' ? 1 : 0;
+        e.t = new Date().toISOString();
         store.set(packKey(), pack);
         const q = store.get('tz_offline_queue', []);
         q.push({ id: Date.now() + Math.random(), token: body.token, subject_type: st.subjectType, subject_id: Number(st.subjectId), direction: dir, gate: st.gate || null, at: new Date().toISOString() });

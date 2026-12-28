@@ -3,6 +3,7 @@
 import crypto from 'node:crypto';
 import { one, all, run, tx } from '../db.js';
 import { fail, readJson } from '../http.js';
+import { dayStart } from '../../shared/day.js';
 import { signCredential, parseCredential, verifyCredentialSig, offlineFingerprint } from '../security.js';
 
 export function makeAttendance(app) {
@@ -56,6 +57,14 @@ export function makeAttendance(app) {
     }
 
     /* ───────── الإشغال ───────── */
+    /**
+     * التصفير اليومي (خيار في الفعالية): من بقي «بالداخل» منذ يوم سابق يُعتبر خارجاً. سجل الحضور لا يُمس ولا يُضاف له خروج وهمي.
+     * at: وقت العملية نفسها، حتى تُحسب عمليات دون اتصال على يومها.
+     */
+    function resetDaily(eventId = null, at = Date.now()) {
+        return run(db, `UPDATE presence SET inside = 0, zone_id = NULL WHERE subject_type = 'event' AND inside = 1 AND last_at < ?
+            AND subject_id IN (SELECT id FROM events WHERE daily_reset = 1 AND (? IS NULL OR id = ?))`, dayStart(at), eventId, eventId).changes;
+    }
     const occupancy = (type, id) => one(db, 'SELECT COUNT(*) n FROM presence WHERE subject_type = ? AND subject_id = ? AND inside = 1', type, id).n;
     function zoneOccupancy(type, id) {
         return all(db, 'SELECT zone_id, COUNT(*) n FROM presence WHERE subject_type = ? AND subject_id = ? AND inside = 1 AND zone_id IS NOT NULL GROUP BY zone_id', type, id);
@@ -107,6 +116,7 @@ export function makeAttendance(app) {
             if (!allowed) return result(ctx, { ok: false, code: 'not_registered', ...base, input }, t0);
             cred = one(db, 'SELECT * FROM credentials WHERE subject_type = ? AND subject_id = ? AND visitor_id = ?', subjectType, subjectId, visitorId);
         }
+        if (subjectType === 'event') resetDaily(subjectId, input.offlineAt || Date.now());
         const pres = one(db, 'SELECT * FROM presence WHERE subject_type = ? AND subject_id = ? AND visitor_id = ?', subjectType, subjectId, visitorId);
         let direction = input.direction || 'in';
         if (direction === 'auto') direction = pres?.inside ? 'out' : 'in';
@@ -167,11 +177,13 @@ export function makeAttendance(app) {
     /** حزمة دون اتصال: بصمات الرموز الصالحة للفعالية مع أسماء أصحابها فقط (لا هوية ولا جوال). */
     function offlinePack(type, id) {
         const rows = all(db, `SELECT c.id, c.nonce, c.visitor_id, v.name_ar, v.name_en, v.org_name, v.category, v.blocked FROM credentials c JOIN visitors v ON v.id = c.visitor_id WHERE c.subject_type = ? AND c.subject_id = ? AND c.revoked = 0`, type, id);
+        if (type === 'event') resetDaily(id);
+        const daily = type === 'event' && !!one(db, 'SELECT daily_reset FROM events WHERE id = ?', id)?.daily_reset;
         const inside = new Set(all(db, 'SELECT visitor_id FROM presence WHERE subject_type = ? AND subject_id = ? AND inside = 1', type, id).map((r) => r.visitor_id));
         const zoomFps = new Map();
         if (type === 'event') for (const t of all(db, 'SELECT visitor_id, qr_fp FROM zoom_tickets WHERE event_id = ? AND active = 1 AND qr_fp IS NOT NULL', id)) zoomFps.set(t.visitor_id, [...(zoomFps.get(t.visitor_id) || []), t.qr_fp]);
         return {
-            subject: { type, id }, generated_at: new Date().toISOString(),
+            subject: { type, id }, daily, generated_at: new Date().toISOString(),
             entries: rows.flatMap((r) => [offlineFingerprint(tokenFor(r)), ...(zoomFps.get(r.visitor_id) || [])].map((f) => ({ f, v: r.visitor_id, n: r.name_ar, ne: r.name_en, o: r.org_name, c: r.category, b: r.blocked ? 1 : 0, i: inside.has(r.visitor_id) ? 1 : 0 }))),
         };
     }
@@ -217,7 +229,7 @@ export function makeAttendance(app) {
         return s[Math.floor(s.length * 0.95)];
     }
 
-    return { issue, revoke, rotate, tokenFor, verify, scan, bulk, stats, occupancy, zoneOccupancy, offlinePack, syncOffline, subjectRow, p95, publicVisitor };
+    return { resetDaily, issue, revoke, rotate, tokenFor, verify, scan, bulk, stats, occupancy, zoneOccupancy, offlinePack, syncOffline, subjectRow, p95, publicVisitor };
 }
 
 export function registerAttendance(r, app) {

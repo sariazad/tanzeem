@@ -22,7 +22,7 @@ export default async function wizard({ root, navigate }) {
         stepsEl.replaceChildren(...STEPS.map((s, i) => h(`div.step${i === st.step ? '.on' : i < st.step ? '.done' : ''}`, h('b', i < st.step ? '✓' : String(i + 1)), t(`wizard.${s}`))));
         const s = STEPS[st.step];
         if (s === 'basic') {
-            basicForm = resourceForm('events', st.data, { only: ['title_ar', 'title_en', 'org_id', 'type', 'starts_at', 'ends_at', 'capacity', 'audience', 'description', 'organizer_id', 'open_registration'] });
+            basicForm = resourceForm('events', st.data, { only: ['title_ar', 'title_en', 'org_id', 'type', 'starts_at', 'ends_at', 'capacity', 'audience', 'description', 'organizer_id', 'open_registration', 'daily_reset'] });
             clear(body, basicForm.el);
         } else if (s === 'location') {
             const venueSel = h('select.select', { on: { change: (e) => { st.data.venue_id = e.target.value ? Number(e.target.value) : null; loadZones(); } } }, h('option', { value: '' }, '—'), venues.rows.map((v) => h('option', { value: v.id, selected: v.id === st.data.venue_id }, pick(v, 'name'))));

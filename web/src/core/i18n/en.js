@@ -23,7 +23,7 @@ export default {
     f: {
         title: 'Title', title_ar: 'Title (Arabic)', title_en: 'Title (English)', name: 'Name', name_ar: 'Name (Arabic)', name_en: 'Name (English)', org_id: 'Organization', type: 'Type', status: 'Status',
         starts_at: 'Starts', ends_at: 'Ends', venue_id: 'Venue', location: 'Location', capacity: 'Capacity', audience: 'Audience', description: 'Description', form_id: 'Registration form',
-        badge_template_id: 'Badge template', organizer_id: 'Organizer', open_registration: 'Allow walk-in registration', archived: 'Archived', event_id: 'Event', day: 'Day', track: 'Track',
+        badge_template_id: 'Badge template', organizer_id: 'Organizer', open_registration: 'Allow walk-in registration', daily_reset: 'New entry each day (occupancy resets daily at 4 AM)', archived: 'Archived', event_id: 'Event', day: 'Day', track: 'Track',
         hall: 'Hall', speaker_ids: 'Speakers', featured: 'Featured session', purpose: 'Purpose', host_name: 'Host', host_user_id: 'Host (user)', notes: 'Notes', org_name: 'Organization',
         job_title: 'Job title', category: 'Category', phone: 'Mobile', email: 'Email', national_id: 'National / Iqama ID', national_id_last4: 'Last 4 digits', photo: 'Photo',
         interests: 'Interests', blocked: 'Blocked', block_reason: 'Block reason', kind: 'Kind', code: 'Code', parent_id: 'Parent organization', address: 'Address', map_w: 'Map width', map_h: 'Map height',
