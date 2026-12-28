@@ -95,7 +95,7 @@ export function dataTable(o) {
         if (!o.bulkActions) return o.onSelect?.([...st.selected]);
         const ids = [...st.selected];
         bulkBar.style.display = ids.length ? 'flex' : 'none';
-        bulkBar.replaceChildren(h('span.small.muted', t('common.selected_n', { n: fmtNum(ids.length) })), o.bulkActions(ids, () => { st.selected.clear(); render(); sel(); }));
+        clear(bulkBar, h('span.small.muted', t('common.selected_n', { n: fmtNum(ids.length) })), o.bulkActions(ids, () => { st.selected.clear(); render(); sel(); }));
         o.onSelect?.(ids);
     }
     load();

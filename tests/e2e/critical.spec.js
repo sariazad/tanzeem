@@ -161,3 +161,28 @@ test('مصمم الصفحة: قالب جاهز يُحفظ، ثم تسجيل زا
     await pub.close();
     expect(errors).toEqual([]);
 });
+
+test('الزوار: زر الإجراء الجماعي يظهر، والحذف يفتح التأكيد ثم يحذف السجل المحدد فقط', async ({ page }) => {
+    const errors = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await signIn(page);
+    await api(page, 'POST', '/api/v1/visitors', { name_ar: 'زائر للحذف', category: 'guest', phone: '0533999111' });
+    const before = (await api(page, 'GET', '/api/v1/visitors?size=1')).total;
+    await page.goto('/app/visitors');
+    const row = page.locator('tbody tr', { hasText: 'زائر للحذف' });
+    await row.locator('input[type=checkbox]').check();
+    await expect(page.locator('#content')).not.toContainText('[object');
+    await expect(page.getByRole('button', { name: 'تواصل' }).first()).toBeVisible();
+    await row.locator('.cell-main').click();
+    await page.locator('.drawer .btn.ghost.danger').click();
+    const ok = page.locator('.dialog .btn.danger.solid');
+    await expect(ok).toBeVisible();
+    // الإلغاء لا يحذف
+    await page.locator('.dialog .dialog-f .btn').first().click();
+    expect((await api(page, 'GET', '/api/v1/visitors?size=1')).total).toBe(before);
+    await page.locator('.drawer .btn.ghost.danger').click();
+    await ok.click();
+    await expect(row).toHaveCount(0);
+    expect((await api(page, 'GET', '/api/v1/visitors?size=1')).total).toBe(before - 1);
+    expect(errors).toEqual([]);
+});

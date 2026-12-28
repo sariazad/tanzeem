@@ -38,7 +38,7 @@ export function dialog({ title, body, footer, size = '', onClose, labelledBy } =
         const id = `dlg-${Math.random().toString(36).slice(2)}`;
         const close = (v) => { const i = stack.indexOf(entry); if (i >= 0) stack.splice(i, 1); back.remove(); onClose?.(v); prev?.focus?.(); resolve(v); };
         const content = typeof body === 'function' ? body(close) : body;
-        const foot = footer ? h('div.dialog-f', footer.map((b) => h(`button.btn${b.kind ? '.' + b.kind : ''}`, { type: 'button', on: { click: () => (b.onClick ? b.onClick(close) : close(b.value)) } }, b.icon ? icon(b.icon) : null, b.label))) : null;
+        const foot = footer ? h('div.dialog-f', footer.map((b) => h('button.btn', { type: 'button', class: b.kind || null, on: { click: () => (b.onClick ? b.onClick(close) : close(b.value)) } }, b.icon ? icon(b.icon) : null, b.label))) : null;
         const el = h(`div.dialog${size ? '.' + size : ''}`, { role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': labelledBy || id },
             h('div.dialog-h', h('h2', { id }, title), h('button.icon-btn', { type: 'button', 'aria-label': t('common.close'), on: { click: () => close(null) } }, icon('x'))),
             h('div.dialog-b', content), foot);
