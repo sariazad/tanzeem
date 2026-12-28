@@ -51,7 +51,7 @@ export const RESOURCES = {
             { key: 'venue_id', type: 'ref', ref: 'venues' }, T('location', { search: 1 }),
             { key: 'capacity', type: 'int', min: 0, list: 1 }, T('audience'), { key: 'description', type: 'textarea' },
             { key: 'form_id', type: 'ref', ref: 'forms' }, { key: 'badge_template_id', type: 'ref', ref: 'badge_templates' },
-            { key: 'organizer_id', type: 'ref', ref: 'users' }, { key: 'open_registration', type: 'bool' }, { key: 'daily_reset', type: 'bool' },
+            { key: 'organizer_id', type: 'ref', ref: 'users' }, { key: 'open_registration', type: 'bool' }, { key: 'daily_reset', type: 'bool' }, { key: 'print_once', type: 'bool' },
             { key: 'archived', type: 'bool', form: false, filter: 1 },
         ],
     },

@@ -68,6 +68,7 @@ async function overview(body, id, ev, { ws, can }) {
                         h('dt', t('f.capacity')), h('dd', cap ? h('div', fmtNum(cap), progress((s.inside / cap) * 100)) : '—'),
                         h('dt', t('f.audience')), h('dd', ev.audience || '—'), h('dt', t('f.open_registration')), h('dd', ev.open_registration ? t('common.yes') : t('common.no')),
                         h('dt', t('f.daily_reset')), h('dd', ev.daily_reset ? t('common.yes') : t('common.no')),
+                        h('dt', t('f.print_once')), h('dd', ev.print_once ? t('common.yes') : t('common.no')),
                         h('dt', t('event.devices')), h('dd', s.devices.length ? s.devices.map((d) => h('div', badge('device_status', d.status), ' ', d.name)) : '—')),
                     ev.description ? h('p.muted', { style: { marginTop: '12px', marginBottom: 0 } }, ev.description) : null)))));
     });

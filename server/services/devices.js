@@ -81,12 +81,15 @@ export function makeDevices(app) {
         return { ...t, design: JSON.parse(t.design || '{}') };
     }
 
-    function print(ctx, { visitorId, subjectType = 'event', subjectId, templateId, deviceId, lang = 'ar' }) {
+    function print(ctx, { visitorId, subjectType = 'event', subjectId, templateId, deviceId, lang = 'ar', auto = false }) {
         app.auth.need(ctx, 'checkin', 'create');
         const visitor = one(db, 'SELECT * FROM visitors WHERE id = ?', Number(visitorId)) || fail(404, 'no_visitor');
         const subject = app.attendance.subjectRow(subjectType, Number(subjectId)) || fail(404, 'no_subject');
         if (ctx.actor.kind === 'device' && ctx.actor.device.event_id && subjectType === 'event' && ctx.actor.device.event_id !== subject.id) fail(403, 'forbidden');
         if (visitor.blocked) fail(403, 'blocked');
+        // «طباعة البطاقة مرة واحدة»: يوقف التلقائي المكرر فقط؛ الطباعة اليدوية متاحة دائماً، والطباعة الفاشلة لا تُحسب
+        if (auto && subjectType === 'event' && one(db, 'SELECT print_once FROM events WHERE id = ?', subject.id)?.print_once
+            && one(db, "SELECT 1 FROM print_jobs WHERE subject_type = 'event' AND subject_id = ? AND visitor_id = ? AND status != 'failed' LIMIT 1", subject.id, visitor.id)) return { skipped: true };
         const { token } = app.attendance.issue(subjectType, subject.id, visitor.id);
         const tpl = templateFor(subjectType, subject.id, templateId);
         const data = badgeData(visitor, subject, token, lang);
@@ -205,7 +208,7 @@ export function registerDevices(r, app) {
     /* الطباعة */
     r.post('/api/v1/print', { tag: 'badges', summary: 'طباعة بطاقة (إلى Print Agent أو معاينة للطباعة من المتصفح)' }, async (ctx) => {
         const b = await readJson(ctx.req);
-        return D.print(ctx, { visitorId: b.visitor_id, subjectType: b.subject_type || 'event', subjectId: b.subject_id || ctx.actor?.device?.event_id, templateId: b.template_id, deviceId: b.device_id, lang: b.lang });
+        return D.print(ctx, { visitorId: b.visitor_id, subjectType: b.subject_type || 'event', subjectId: b.subject_id || ctx.actor?.device?.event_id, templateId: b.template_id, deviceId: b.device_id, lang: b.lang, auto: !!b.auto });
     });
     r.post('/api/v1/print/:id/result', { tag: 'badges', summary: 'نتيجة الطباعة (من الجهاز)' }, async (ctx) => {
         const b = await readJson(ctx.req);

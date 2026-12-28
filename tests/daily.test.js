@@ -17,6 +17,20 @@ const scan = async (direction = 'in') => (await admin.post('/api/v1/attendance/s
 const yesterday = () => run(S.db, 'UPDATE presence SET last_at = ? WHERE subject_id = ? AND visitor_id = ?', new Date(Date.parse(dayStart()) - HOUR).toISOString(), ev, vid);
 const setDaily = (v) => admin.put(`/api/v1/events/${ev}`, { daily_reset: v });
 
+describe('طباعة البطاقة مرة واحدة', () => {
+    const print = async (auto) => (await admin.post('/api/v1/print', { visitor_id: vid, subject_id: ev, auto })).data;
+    it('التلقائي يتكرر افتراضياً، ويتوقف عند التفعيل، واليدوي متاح، والفاشلة لا تُحسب', async () => {
+        expect((await print(true)).svg).toContain('<svg');
+        expect((await print(true)).svg).toContain('<svg');
+        expect((await admin.put(`/api/v1/events/${ev}`, { print_once: true })).status).toBe(200);
+        expect(await print(true)).toEqual({ skipped: true });
+        expect((await print(false)).svg).toContain('<svg');
+        run(S.db, "UPDATE print_jobs SET status = 'failed' WHERE subject_id = ? AND visitor_id = ?", ev, vid);
+        expect((await print(true)).svg).toContain('<svg');
+        expect(await print(true)).toEqual({ skipped: true });
+    });
+});
+
 describe('دخول جديد كل يوم', () => {
     it('اليوم يبدأ 4 فجراً بتوقيت الرياض', () => {
         expect(dayStart('2027-01-18T00:59:00Z')).toBe('2027-01-17T01:00:00.000Z');

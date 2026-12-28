@@ -23,7 +23,7 @@ export default {
     f: {
         title: 'Title', title_ar: 'Title (Arabic)', title_en: 'Title (English)', name: 'Name', name_ar: 'Name (Arabic)', name_en: 'Name (English)', org_id: 'Organization', type: 'Type', status: 'Status',
         starts_at: 'Starts', ends_at: 'Ends', venue_id: 'Venue', location: 'Location', capacity: 'Capacity', audience: 'Audience', description: 'Description', form_id: 'Registration form',
-        badge_template_id: 'Badge template', organizer_id: 'Organizer', open_registration: 'Allow walk-in registration', daily_reset: 'New entry each day (occupancy resets daily at 4 AM)', archived: 'Archived', event_id: 'Event', day: 'Day', track: 'Track',
+        badge_template_id: 'Badge template', organizer_id: 'Organizer', open_registration: 'Allow walk-in registration', daily_reset: 'New entry each day (occupancy resets daily at 4 AM)', print_once: 'Auto-print the badge only once per visitor', archived: 'Archived', event_id: 'Event', day: 'Day', track: 'Track',
         hall: 'Hall', speaker_ids: 'Speakers', featured: 'Featured session', purpose: 'Purpose', host_name: 'Host', host_user_id: 'Host (user)', notes: 'Notes', org_name: 'Organization',
         job_title: 'Job title', category: 'Category', phone: 'Mobile', email: 'Email', national_id: 'National / Iqama ID', national_id_last4: 'Last 4 digits', photo: 'Photo',
         interests: 'Interests', blocked: 'Blocked', block_reason: 'Block reason', kind: 'Kind', code: 'Code', parent_id: 'Parent organization', address: 'Address', map_w: 'Map width', map_h: 'Map height',
@@ -190,7 +190,7 @@ export default {
         subtitle: 'Scan QR with camera or scanner or search manually, and print badges in one click', scan: 'Scan code', camera_on: 'Start camera', camera_stop: 'Stop camera', camera_off: 'Camera is off',
         camera_error: 'Could not start the camera (check permission)', scan_placeholder: 'Scan with the scanner or paste the code, then Enter', scanner_hint: 'Handheld scanners act as keyboards: keep the cursor here and scan.',
         manual: 'Manual search', search_placeholder: 'Name, mobile or ID number…', not_found: 'No matching registrant', recent: 'Latest activity', ready: 'Ready to scan', ready_hint: 'Scan a QR code or search manually',
-        auto_print: 'Print badge automatically on check-in', print: 'Print badge', sent_to_printer: 'Sent to printer', inside_now: 'Inside now: {n}', force: 'Admit despite full capacity',
+        auto_print: 'Print badge automatically on check-in', print: 'Print badge', sent_to_printer: 'Sent to printer', already_printed: 'Badge already printed — use the print button to reprint', inside_now: 'Inside now: {n}', force: 'Admit despite full capacity',
         dir_auto: 'Auto', dir_in: 'In', dir_out: 'Out', no_subjects: 'No events/visits available', pick_subject: 'Pick an event first',
         offline_mode: 'Fallback mode: no connection — codes are checked against the saved pack and operations queued for sync.', online_mode: 'Connected to server', pack_info: 'Offline pack: {n} codes',
         no_pack: 'No offline pack downloaded', queue: '{n} operations waiting to sync', download_pack: 'Download offline pack', pack_saved: 'Pack saved ({n} codes)', sync: 'Sync now',

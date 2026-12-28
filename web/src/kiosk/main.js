@@ -154,7 +154,8 @@ async function printBadge(r) {
     if (mode === 'none') return success(r, null);
     screen(h('div.k-card', icon('printer', 'k-big-ico'), h('h2', t('kiosk_ui.printing'))));
     try {
-        const p = await api('print', { method: 'POST', body: { visitor_id: r.visitor.id, subject_id: r.subject.id, subject_type: r.subject.type, lang: getLang() } });
+        const p = await api('print', { method: 'POST', body: { visitor_id: r.visitor.id, subject_id: r.subject.id, subject_type: r.subject.type, lang: getLang(), auto: true } });
+        if (p.skipped) return success(r, null);
         if (p.via === 'browser' && mode !== 'agent') {
             await printSvg(p.svg, p.width_mm, p.height_mm);
             api(`print/${p.job_id}/result`, { method: 'POST', body: { ok: true } }).catch(() => {});

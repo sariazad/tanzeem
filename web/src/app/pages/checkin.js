@@ -72,14 +72,15 @@ export default async function checkin({ root, query, ws, can }) {
                 ok && r.direction === 'in' && !offline ? h('button.btn', { type: 'button', on: { click: () => print(v.id) } }, icon('printer'), t('ci.print')) : null) : null,
             r.stats ? h('div.small.muted', t('ci.inside_now', { n: fmtNum(r.stats.inside) })) : null,
             !ok && r.code === 'capacity_full' && can('checkin', 'create') ? h('button.btn.sm.danger', { type: 'button', on: { click: () => scan({ visitor_id: v.id, force: true }) } }, t('ci.force')) : null));
-        if (ok && r.direction === 'in' && st.autoPrint && v && !offline) print(v.id);
+        if (ok && r.direction === 'in' && st.autoPrint && v && !offline) print(v.id, true);
         clearTimeout(showResult.tm);
         showResult.tm = setTimeout(showIdle, 12000);
     }
-    async function print(visitorId) {
+    async function print(visitorId, auto = false) {
         try {
-            const r = await post('print', { visitor_id: visitorId, subject_type: st.subjectType, subject_id: Number(st.subjectId), lang: document.documentElement.lang });
-            if (r.via === 'agent') toast(t('ci.sent_to_printer'), 'ok');
+            const r = await post('print', { visitor_id: visitorId, subject_type: st.subjectType, subject_id: Number(st.subjectId), lang: document.documentElement.lang, auto });
+            if (r.skipped) toast(t('ci.already_printed'), 'info');
+            else if (r.via === 'agent') toast(t('ci.sent_to_printer'), 'ok');
             else await printSvg(r.svg, r.width_mm, r.height_mm);
         } catch (e) { toast(errText(e), 'bad'); }
     }

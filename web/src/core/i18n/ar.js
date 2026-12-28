@@ -23,7 +23,7 @@ export default {
     f: {
         title: 'العنوان', title_ar: 'العنوان (عربي)', title_en: 'العنوان (إنجليزي)', name: 'الاسم', name_ar: 'الاسم (عربي)', name_en: 'الاسم (إنجليزي)', org_id: 'الجهة', type: 'النوع', status: 'الحالة',
         starts_at: 'البداية', ends_at: 'النهاية', venue_id: 'الموقع / القاعة', location: 'المكان', capacity: 'السعة', audience: 'الفئة المستهدفة', description: 'الوصف', form_id: 'نموذج التسجيل',
-        badge_template_id: 'قالب البطاقة', organizer_id: 'المنظم المسؤول', open_registration: 'السماح بالتسجيل الفوري', daily_reset: 'دخول جديد كل يوم (تصفير الموجودين يومياً 4 فجراً)', archived: 'مؤرشفة', event_id: 'الفعالية', day: 'اليوم', track: 'المسار',
+        badge_template_id: 'قالب البطاقة', organizer_id: 'المنظم المسؤول', open_registration: 'السماح بالتسجيل الفوري', daily_reset: 'دخول جديد كل يوم (تصفير الموجودين يومياً 4 فجراً)', print_once: 'طباعة البطاقة تلقائياً مرة واحدة فقط لكل زائر', archived: 'مؤرشفة', event_id: 'الفعالية', day: 'اليوم', track: 'المسار',
         hall: 'القاعة', speaker_ids: 'المتحدثون', featured: 'جلسة مميزة', purpose: 'الغرض', host_name: 'المضيف', host_user_id: 'المضيف (مستخدم)', notes: 'ملاحظات', org_name: 'الجهة / المنشأة',
         job_title: 'المسمى الوظيفي', category: 'التصنيف', phone: 'الجوال', email: 'البريد الإلكتروني', national_id: 'رقم الهوية / الإقامة', national_id_last4: 'آخر 4 أرقام', photo: 'الصورة',
         interests: 'الاهتمامات', blocked: 'محظور', block_reason: 'سبب الحظر', kind: 'النوع', code: 'الرمز', parent_id: 'الجهة الأم', address: 'العنوان', map_w: 'عرض المخطط', map_h: 'ارتفاع المخطط',
@@ -190,7 +190,7 @@ export default {
         subtitle: 'مسح QR بالكاميرا أو الماسح أو البحث اليدوي، مع طباعة البطاقة بنقرة', scan: 'مسح الرمز', camera_on: 'تشغيل الكاميرا', camera_stop: 'إيقاف الكاميرا', camera_off: 'الكاميرا متوقفة',
         camera_error: 'تعذّر تشغيل الكاميرا (تحقق من الإذن)', scan_placeholder: 'امسح الرمز بالماسح أو الصقه هنا ثم Enter', scanner_hint: 'الماسحات اليدوية تعمل كلوحة مفاتيح: اترك المؤشر في الحقل وامسح.',
         manual: 'البحث اليدوي', search_placeholder: 'الاسم أو الجوال أو رقم الهوية…', not_found: 'لم يُعثر على مسجل مطابق', recent: 'آخر العمليات', ready: 'جاهز للمسح', ready_hint: 'امسح رمز QR أو ابحث يدوياً',
-        auto_print: 'طباعة البطاقة تلقائياً عند الدخول', print: 'طباعة البطاقة', sent_to_printer: 'أُرسلت إلى الطابعة', inside_now: 'داخل الآن: {n}', force: 'إدخال رغم اكتمال السعة',
+        auto_print: 'طباعة البطاقة تلقائياً عند الدخول', print: 'طباعة البطاقة', sent_to_printer: 'أُرسلت إلى الطابعة', already_printed: 'البطاقة مطبوعة سابقاً — لإعادة طباعتها اضغط زر الطباعة', inside_now: 'داخل الآن: {n}', force: 'إدخال رغم اكتمال السعة',
         dir_auto: 'تلقائي', dir_in: 'دخول', dir_out: 'خروج', no_subjects: 'لا توجد فعاليات/زيارات متاحة', pick_subject: 'اختر الفعالية أولاً',
         offline_mode: 'وضع احتياطي: لا يوجد اتصال — يتم التحقق من الحزمة المحفوظة وتُخزَّن العمليات للمزامنة.', online_mode: 'متصل بالخادم', pack_info: 'حزمة دون اتصال: {n} رمز',
         no_pack: 'لم تُنزَّل حزمة دون اتصال', queue: '{n} عملية بانتظار المزامنة', download_pack: 'تنزيل حزمة دون اتصال', pack_saved: 'حُفظت الحزمة ({n} رمز)', sync: 'مزامنة الآن',
