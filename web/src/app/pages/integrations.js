@@ -96,7 +96,7 @@ export default async function integrations({ root, can }) {
             else if (type === 'textarea') input = h('textarea.textarea.mono', { dir: 'ltr', placeholder: extra || '', on: { input: (e) => { cfg[k] = e.target.value; } } }, cfg[k] || '');
             else if (type === 'events') input = h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '10px' } }, meta.webhook_events.map((ev) => h('label.check.small', h('input', { type: 'checkbox', checked: (cfg.events || []).includes(ev), on: { change: (e) => { cfg.events = (cfg.events || []).filter((x) => x !== ev); if (e.target.checked) cfg.events.push(ev); } } }), h('span.mono', ev))));
             else if (type === 'readonly') input = h('div', { style: { display: 'flex', gap: '6px' } }, h('input.input.mono', { value: cfg[k] || t('int.auto_generated'), readOnly: true, dir: 'ltr' }));
-            else input = h('input.input', { type: type === 'secret' ? 'password' : type === 'number' ? 'number' : 'text', value: cfg[k] ?? '', dir: 'ltr', placeholder: extra || '', autocomplete: 'off', on: { input: (e) => { cfg[k] = e.target.value; } } });
+            else input = h('input.input', { type: type === 'secret' ? 'password' : type === 'number' ? 'number' : 'text', value: cfg[k] ?? '', dir: 'ltr', placeholder: extra || '', autocomplete: type === 'secret' ? 'new-password' : 'off', on: { input: (e) => { cfg[k] = e.target.value; } } });
             return h(`div.field${['textarea', 'events'].includes(type) ? '.wide' : ''}`, h('label', label), input);
         });
         return dialog({ title: `${t(`int.k_${kind}`)}`, size: 'wide', body: h('div', { style: { display: 'grid', gap: '14px' } },

@@ -93,7 +93,7 @@ export async function mount(container, loader, render) {
     clear(container, loading());
     try {
         const data = await loader();
-        clear(container, render(data));
+        clear(container, await render(data));
     } catch (e) {
         clear(container, errorState(e, () => mount(container, loader, render)));
     }
