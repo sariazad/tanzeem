@@ -126,3 +126,12 @@ describe('كاتب Excel المدمج', () => {
         expect(rows[2][0]).toBe('Ahmed & co <x>');
     });
 });
+
+describe('بادجات التشريف', () => {
+    it('لون الفئة المخصص يُستخدم، والاتجاه ثابت', async () => {
+        const { renderSvg } = await import('../shared/badge.js');
+        const svg = renderSvg({ elements: [{ id: 'a', type: 'rect', x: 0, y: 0, w: 5, h: 5, color: 'category' }] }, 54, 85.6, { category: 'honor', category_color: '#b8862b' });
+        expect(svg).toContain('fill="#b8862b"');
+        expect(svg).toContain('direction:ltr');
+    });
+});

@@ -25,7 +25,7 @@ export function defaultDesign(w = 54, h = 85.6) {
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const PT = 0.3528; // نقطة → ملّيمتر
-const colorOf = (c, data) => (c === 'category' ? CATEGORY_COLORS[data.category] || '#0f6e56' : c || '#000000');
+const colorOf = (c, data) => (c === 'category' ? data.category_color || CATEGORY_COLORS[data.category] || '#0f6e56' : c || '#000000');
 const isArabic = (s) => /[؀-ۿ]/.test(String(s || ''));
 
 /** رسم QR كمسار واحد (دقيق في الطباعة). */
@@ -44,6 +44,7 @@ function qrPath(text, x, y, size) {
 }
 
 /**
+ * الاتجاه ltr ثابت على البطاقة: text-anchor ينعكس داخل صفحة rtl فتخرج النصوص عن حدودها.
  * data: { name_ar, name_en, org_name, job_title, category, category_label, event_title, event_date, qr, photo (url/dataURL), logo (url/dataURL) }
  * opts: { selected: id, showBounds }
  */
@@ -81,7 +82,7 @@ export function renderSvg(design, width, height, data = {}, opts = {}) {
             body += `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="${opts.selected === el.id ? '#2563eb' : '#94a3b8'}" stroke-width="${opts.selected === el.id ? 0.4 : 0.15}" stroke-dasharray="${opts.selected === el.id ? '' : '0.8 0.6'}" data-id="${esc(el.id)}" pointer-events="none"/>`;
         }
     }
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}mm" height="${height}mm"><defs>${defs}</defs>${body}</svg>`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}mm" height="${height}mm" style="direction:ltr"><defs>${defs}</defs>${body}</svg>`;
 }
 
 /** ZPL لطابعات Zebra (203dpi = 8 نقاط/مم). العربية تحتاج خطاً TrueType محمّلاً على الطابعة (FONT في الإعدادات). */

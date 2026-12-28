@@ -221,6 +221,11 @@ export default {
         f_name_ar: 'Arabic name', f_name_en: 'English name', f_org_name: 'Organization', f_job_title: 'Job title', f_category_label: 'Category', f_event_title: 'Event name', f_event_date: 'Date',
         t_qr: 'QR code', t_photo: 'Photo', t_logo: 'Logo', t_band: 'Band', t_rect: 'Rectangle', t_field: 'Field', t_text: 'Text', zpl: 'ZPL commands', zpl_hint: 'Sent by the Print Agent to Zebra printers. Arabic text needs an Arabic TrueType font on the printer.',
     },
+    honor: {
+        title: 'Honorary badges', subtitle: 'Print directly for VIPs, guests of honor and media', print_all: 'Print all', count: '{n} badges', empty: 'Enter names to see a preview',
+        hint: 'These badges are honorary only: no QR code, not counted in attendance and never sent to Zoom. The list stays in this tab and is not saved in the system.', kind: 'Type', k_vip: 'VIP', k_honor: 'Guest of honor', k_media: 'Media', k_custom: 'Other text',
+        label: 'Text on the badge', label_required: 'Enter the text shown on the badge', names: 'Names', names_ph: 'Dr. Abdullah Alqahtani | Dean | King Saud University', names_hint: 'One person per line: name | job title | organization. Title and organization are optional, and you can paste straight from Excel.',
+    },
     devices: {
         subtitle: 'Kiosks, printers and scanners with live status', new: 'New device', empty: 'No devices', connected: 'Connected now', last_seen: 'Last heartbeat', pair_code: 'Pairing code',
         cmd_reload: 'Reload', cmd_restart: 'Restart', cmd_update: 'Update', cmd_identify: 'Identify', cmd_sync: 'Sync', cmd_sent: 'Command sent', cmd_offline: 'Device offline — command not delivered',

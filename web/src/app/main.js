@@ -21,6 +21,7 @@ const ROUTES = [
     [/^\/app\/notifications\/?$/, 'notifications', () => import('./pages/notifications.js')],
     [/^\/app\/checkin\/?$/, 'checkin', () => import('./pages/checkin.js')],
     [/^\/app\/kiosk\/?$/, 'kiosk', () => import('./pages/kiosk.js')],
+    [/^\/app\/badges\/honor\/?$/, 'badges', () => import('./pages/honor-badges.js')],
     [/^\/app\/badges(?:\/(\d+|new))?\/?$/, 'badges', () => import('./pages/badges.js')],
     [/^\/app\/devices\/?$/, 'devices', () => import('./pages/devices.js')],
     [/^\/app\/users(?:\/(\w+))?\/?$/, 'users', () => import('./pages/users.js')],
