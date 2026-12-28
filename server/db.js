@@ -469,11 +469,12 @@ export function openDb(file = config.dbFile) {
 }
 
 /** ترحيلات إضافية لقواعد قائمة: أعمدة جديدة تُضاف دون مساس بالبيانات. */
-const COLUMNS = [['events', 'page', 'TEXT']];
+const COLUMNS = [['events', 'page', 'TEXT'], ['zoom_tickets', 'qr_key', 'TEXT'], ['zoom_tickets', 'qr_fp', 'TEXT']];
 function migrate(db) {
     for (const [table, col, type] of COLUMNS) {
         if (!db.prepare(`PRAGMA table_info(${table})`).all().some((c) => c.name === col)) db.exec(`ALTER TABLE ${table} ADD COLUMN ${col} ${type}`);
     }
+    db.exec('CREATE INDEX IF NOT EXISTS zoom_tickets_qr ON zoom_tickets (qr_key)');
     widenIntegrationKinds(db);
 }
 

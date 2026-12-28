@@ -4,12 +4,21 @@ import crypto from 'node:crypto';
 import { one, all, run } from '../db.js';
 import { fail, readBody } from '../http.js';
 import { normPhone } from '../../shared/resources.js';
+import { sha256, offlineFingerprint } from '../security.js';
 
 const BACKOFF = [30, 60, 300, 900, 1800, 3600, 7200]; // ثوانٍ
 const PULL_EVERY = 5 * 60_000;
 const BATCH = 300;
 const REQUIRED = ['account_id', 'client_id', 'client_secret', 'zoom_event_id', 'ticket_type_id', 'event_id'];
+const QR_FILL = 50; // أقصى عدد تذاكر يُجلب رمزها منفردة في كل سحب
 const actor = { name: 'zoom' };
+
+/** مفتاح رمز QR من زوم (رابط zoom.us): يعتمد على الجزء المميز ein وحده إن وُجد، ويُحفظ مشفّراً. غير ذلك null. */
+export function zoomQrKey(raw) {
+    const s = String(raw || '').trim();
+    if (s.length > 2000 || !/^https:\/\/([\w-]+\.)*zoom\.us\//i.test(s)) return null;
+    return sha256(s.match(/[?&]ein=([^&#]+)/)?.[1] || s);
+}
 
 /** الحقول المطلوبة قبل الحفظ. */
 export function validateZoomConfig(db, cfg) {
@@ -26,6 +35,7 @@ export function makeZoom(app) {
     const tokens = new Map();
     const locks = new Map();
     const lastPull = new Map();
+    let lastLookup = 0;
 
     const load = (id) => {
         const row = one(db, "SELECT * FROM integrations WHERE id = ? AND kind = 'zoom'", Number(id));
@@ -105,6 +115,41 @@ export function makeZoom(app) {
         return v;
     }
 
+    /* ───────── رمز QR من زوم: رمز واحد للزائر ───────── */
+    function saveQr(c, ticketId, url) {
+        const key = zoomQrKey(url);
+        if (key) run(db, 'UPDATE zoom_tickets SET qr_key = ?, qr_fp = ? WHERE integration_id = ? AND ticket_id = ? AND qr_key IS NOT ?', key, offlineFingerprint(url), c.__id, ticketId, key);
+    }
+    /** يحفظ رموز التذاكر من القائمة، وما لم ترجعه القائمة يُجلب من التذكرة نفسها. الفشل هنا لا يُفشل السحب. */
+    async function saveQrs(c, tickets) {
+        for (const t of tickets) if (t.ticket_id) saveQr(c, t.ticket_id, t.qr_code_url);
+        const ids = new Set(tickets.map((t) => t.ticket_id));
+        const missing = all(db, 'SELECT ticket_id FROM zoom_tickets WHERE integration_id = ? AND active = 1 AND qr_key IS NULL ORDER BY id DESC', c.__id).filter((t) => ids.has(t.ticket_id)).slice(0, QR_FILL);
+        try {
+            for (const { ticket_id: id } of missing) saveQr(c, id, (await call(c, 'GET', `${evPath(c)}/tickets/${encodeURIComponent(id)}`)).qr_code_url);
+        } catch (e) { app.log({ level: 'warn', msg: 'zoom.qr', error: String(e.message).slice(0, 200) }); }
+    }
+    /** رمز زوم الممسوح ← اعتماد تنظيم لصاحب التذكرة. */
+    function credentialFor(raw, eventId) {
+        const key = zoomQrKey(raw);
+        return key && one(db, `SELECT c.* FROM zoom_tickets t JOIN integrations i ON i.id = t.integration_id AND i.enabled = 1
+            JOIN credentials c ON c.subject_type = 'event' AND c.subject_id = t.event_id AND c.visitor_id = t.visitor_id
+            WHERE t.qr_key = ? AND t.active = 1 ORDER BY t.event_id = ? DESC LIMIT 1`, key, Number(eventId) || 0);
+    }
+    /** رمز زوم غير معروف (سجّل للتو): سحب فوري قبل الرفض، بمهلة قصيرة ومرة كل 15 ثانية حتى لا يُستنزف زوم. */
+    async function ensureKnown(raw) {
+        if (!zoomQrKey(raw) || credentialFor(raw) || Date.now() - lastLookup < 15_000) return;
+        const list = active();
+        if (!list.length) return;
+        lastLookup = Date.now();
+        let timer;
+        await Promise.race([
+            Promise.all(list.map((c) => pull(c.__id).catch(() => {}))),
+            new Promise((r) => { timer = setTimeout(r, 6000); }),
+        ]);
+        clearTimeout(timer);
+    }
+
     function dropTicket(c, ticketId) {
         const t = one(db, 'SELECT * FROM zoom_tickets WHERE integration_id = ? AND ticket_id = ? AND active = 1', c.__id, String(ticketId || ''));
         if (!t) return false;
@@ -145,6 +190,7 @@ export function makeZoom(app) {
             const mine = tickets.filter((t) => t.ticket_type_id === c.ticket_type_id);
             const added = [];
             for (const t of mine) { const v = addTicket(c, ev, t); if (v) added.push(v); }
+            await saveQrs(c, mine);
             let removed = 0;
             // تذاكر أُلغيت في زوم دون أن يصل webhook. رد فارغ تماماً لا يُلغي شيئاً احتياطاً.
             if (!email && complete && mine.length) {
@@ -232,6 +278,7 @@ export function makeZoom(app) {
         const n = (sql) => one(db, sql, c.__id).n;
         return {
             tickets: n('SELECT COUNT(*) n FROM zoom_tickets WHERE integration_id = ? AND active = 1'),
+            qr: n('SELECT COUNT(*) n FROM zoom_tickets WHERE integration_id = ? AND active = 1 AND qr_key IS NOT NULL'),
             done: n("SELECT COUNT(*) n FROM zoom_checkins WHERE integration_id = ? AND status = 'done'"),
             pending: n("SELECT COUNT(*) n FROM zoom_checkins WHERE integration_id = ? AND status = 'pending'"),
             failed: n("SELECT COUNT(*) n FROM zoom_checkins WHERE integration_id = ? AND status = 'failed'"),
@@ -267,7 +314,7 @@ export function makeZoom(app) {
         return { ok: true };
     }
 
-    return { pull, flush, tick, test, status, retryFailed, onCheckin, webhook };
+    return { credentialFor, ensureKnown, pull, flush, tick, test, status, retryFailed, onCheckin, webhook };
 }
 
 export function registerZoom(r, app) {

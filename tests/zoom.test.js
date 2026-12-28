@@ -12,6 +12,7 @@ import { all, openDb } from '../server/db.js';
 const TT = 'TT_inperson', SECRET = 'hook-secret';
 const Z = { tickets: [], checkins: [], down: false, reject: new Set(), scope: 'zoom_events:update:batch_attendee_actions:admin zoom_events:update:batch_session_attendee_actions:admin' };
 const ticket = (n, extra = {}) => ({ ticket_id: `t${n}`, ticket_type_id: TT, email: `z${n}@example.com`, first_name: 'Zoom', last_name: `User${n}`, organization: 'KSU', ...extra });
+const qr = (id, t = 9) => `https://zoom.us/qr?t=${t}&ein=Ak-${id}~x_Y`;
 let mock, S, admin, integ, ev;
 const until = async (fn) => { for (let i = 0; i < 100; i++) { if (fn()) return true; await new Promise((r) => setTimeout(r, 20)); } return false; };
 
@@ -25,6 +26,8 @@ beforeAll(async () => {
             if (req.headers.authorization !== 'Bearer tok') return out(401, {});
             if (Z.down) return out(500, { message: 'down' });
             if (u.pathname.endsWith('/ticket_types')) return out(200, { ticket_types: [{ ticket_type_id: TT, name: 'In person' }] });
+            const single = u.pathname.match(/\/tickets\/([^/]+)$/);
+            if (single) { const t = Z.tickets.find((x) => x.ticket_id === single[1]); return t ? out(200, { ...t, qr_code_url: qr(single[1]) }) : out(404, {}); }
             if (u.pathname.endsWith('/tickets')) {
                 const rows = Z.tickets.filter((t) => !u.searchParams.get('email') || t.email === u.searchParams.get('email'));
                 const at = Number(u.searchParams.get('next_page_token') || 0); // صفحتان من تذكرتين للتحقق من الترقيم
@@ -112,7 +115,7 @@ describe('تكامل Zoom Events', () => {
         Z.reject.add('z3@example.com');
         await scan(visitor(3).id);
         expect(await until(() => one(S.db, "SELECT status FROM zoom_checkins WHERE email = 'z3@example.com'")?.status === 'failed')).toBe(true);
-        expect((await admin.get(`/api/v1/integrations/${integ}/zoom`)).data).toEqual({ tickets: 4, done: 2, pending: 0, failed: 1 });
+        expect((await admin.get(`/api/v1/integrations/${integ}/zoom`)).data).toEqual({ tickets: 4, qr: 4, done: 2, pending: 0, failed: 1 });
     });
     it('إلغاء التذكرة يلغي تسجيل زوم فقط، والرد الفارغ لا يلغي أحداً', async () => {
         const all4 = Z.tickets;
@@ -136,6 +139,35 @@ describe('تكامل Zoom Events', () => {
         expect(await until(() => visitor(5) && reg(5)?.status === 'confirmed')).toBe(true);
         expect((await hook(msg('zoom_events.ticket_deleted', 5))).status).toBe(200);
         expect(reg(5).status).toBe('cancelled');
+    });
+});
+
+describe('رمز زوم وحده يكفي', () => {
+    const scanQr = async (token, extra = {}) => (await admin.post('/api/v1/attendance/scan', { token, subject_type: 'event', subject_id: ev, ...extra })).data;
+    it('يُقبل من القائمة أو من التذكرة المفردة، ويبلّغ زوم، ولا يتكرر الدخول', async () => {
+        Z.tickets = [...Z.tickets, ticket(20), ticket(21, { qr_code_url: qr('t21', 5) })];
+        await sync();
+        expect(await scanQr(qr('t20'))).toMatchObject({ ok: true, code: 'checked_in', visitor: { id: visitor(20).id } });
+        expect((await scanQr(qr('t20'))).code).toBe('already_inside');
+        expect(await until(() => one(S.db, "SELECT status FROM zoom_checkins WHERE email = 'z20@example.com'")?.status === 'done')).toBe(true);
+        expect((await scanQr(qr('t21'))).ok).toBe(true); // اختلاف t لا يؤثر
+    });
+    it('من سجّل للتو يُسحب لحظة المسح، والرمز المجهول أو المزوّر يُرفض', async () => {
+        Z.tickets = [...Z.tickets, ticket(22)];
+        expect((await scanQr(qr('t22'))).ok).toBe(true);
+        expect((await scanQr(qr('nope'))).code).toBe('invalid_qr');
+        expect((await scanQr('https://evil.example/zoom.us/qr?ein=Ak-t22~x_Y')).code).toBe('invalid_qr');
+    });
+    it('التذكرة الملغاة والمحظور يُرفضان، والرمز في حزمة دون اتصال', async () => {
+        const { offlineFingerprint } = await import('../server/security.js');
+        const pack = async () => (await admin.get(`/api/v1/attendance/offline-pack?subject_type=event&subject_id=${ev}`)).data.entries;
+        expect((await pack()).find((e) => e.f === offlineFingerprint(qr('t22')))?.v).toBe(visitor(22).id);
+        run(S.db, 'UPDATE visitors SET blocked = 1 WHERE id = ?', visitor(21).id);
+        expect((await scanQr(qr('t21'), { direction: 'out' })).code).toBe('blocked');
+        Z.tickets = Z.tickets.filter((t) => t.ticket_id !== 't22');
+        await sync();
+        expect((await scanQr(qr('t22'))).ok).toBe(false);
+        expect((await pack()).some((e) => e.f === offlineFingerprint(qr('t22')))).toBe(false);
     });
 });
 

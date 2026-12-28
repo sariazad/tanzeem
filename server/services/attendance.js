@@ -41,7 +41,10 @@ export function makeAttendance(app) {
         : one(db, 'SELECT id, org_id, title title_ar, title title_en, status, starts_at, ends_at, 0 capacity FROM visits WHERE id = ?', id);
 
     /** التحقق من الرمز وحده (دون تسجيل). */
-    function verify(token) {
+    function verify(token, subjectId) {
+        // رمز زوم مقبول كرمز تنظيم: يُستبدل باعتماد صاحب التذكرة ثم تسري عليه كل القواعد
+        const viaZoom = app.zoom?.credentialFor(token, subjectId);
+        if (viaZoom) token = tokenFor(viaZoom);
         const p = parseCredential(token);
         if (!p) return { ok: false, code: 'invalid_qr' };
         const c = one(db, 'SELECT * FROM credentials WHERE id = ?', p.id);
@@ -74,7 +77,7 @@ export function makeAttendance(app) {
         let subjectType = input.subjectType || 'event';
         let subjectId = input.subjectId ? Number(input.subjectId) : null;
         if (input.token) {
-            const v = verify(input.token);
+            const v = verify(input.token, subjectType === 'event' ? subjectId : null);
             if (!v.ok) return result(ctx, { ok: false, code: v.code, input }, t0);
             cred = v.credential;
             if (subjectId && (cred.subject_type !== subjectType || cred.subject_id !== subjectId)) return result(ctx, { ok: false, code: 'wrong_subject', input }, t0);
@@ -165,9 +168,11 @@ export function makeAttendance(app) {
     function offlinePack(type, id) {
         const rows = all(db, `SELECT c.id, c.nonce, c.visitor_id, v.name_ar, v.name_en, v.org_name, v.category, v.blocked FROM credentials c JOIN visitors v ON v.id = c.visitor_id WHERE c.subject_type = ? AND c.subject_id = ? AND c.revoked = 0`, type, id);
         const inside = new Set(all(db, 'SELECT visitor_id FROM presence WHERE subject_type = ? AND subject_id = ? AND inside = 1', type, id).map((r) => r.visitor_id));
+        const zoomFps = new Map();
+        if (type === 'event') for (const t of all(db, 'SELECT visitor_id, qr_fp FROM zoom_tickets WHERE event_id = ? AND active = 1 AND qr_fp IS NOT NULL', id)) zoomFps.set(t.visitor_id, [...(zoomFps.get(t.visitor_id) || []), t.qr_fp]);
         return {
             subject: { type, id }, generated_at: new Date().toISOString(),
-            entries: rows.map((r) => ({ f: offlineFingerprint(tokenFor(r)), v: r.visitor_id, n: r.name_ar, ne: r.name_en, o: r.org_name, c: r.category, b: r.blocked ? 1 : 0, i: inside.has(r.visitor_id) ? 1 : 0 })),
+            entries: rows.flatMap((r) => [offlineFingerprint(tokenFor(r)), ...(zoomFps.get(r.visitor_id) || [])].map((f) => ({ f, v: r.visitor_id, n: r.name_ar, ne: r.name_en, o: r.org_name, c: r.category, b: r.blocked ? 1 : 0, i: inside.has(r.visitor_id) ? 1 : 0 }))),
         };
     }
 
@@ -222,6 +227,7 @@ export function registerAttendance(r, app) {
     r.post('/api/v1/attendance/scan', { tag: 'attendance', summary: 'تحقق وتسجيل دخول أو خروج (QR أو يدوي)' }, async (ctx) => {
         const b = await readJson(ctx.req, 20_000);
         const dev = ctx.actor?.device;
+        if (b.token && ctx.actor) await app.zoom?.ensureKnown(b.token);
         return A.scan(ctx, {
             token: b.token, visitorId: b.visitor_id, subjectType: b.subject_type || 'event', subjectId: b.subject_id || dev?.event_id || null,
             direction: b.direction || (dev?.kind === 'kiosk' ? 'in' : 'in'), method: b.method || (dev?.kind === 'kiosk' ? 'kiosk' : b.token ? 'qr' : 'manual'),

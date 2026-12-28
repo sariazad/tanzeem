@@ -278,9 +278,9 @@ export default {
         f_host: 'الخادم', f_port: 'المنفذ', f_user: 'المستخدم', f_password: 'كلمة المرور', f_from: 'المرسل', f_provider: 'المزوّد', f_method: 'الطريقة', f_content_type: 'نوع المحتوى', f_auth_header: 'ترويسة المصادقة',
         f_auth_prefix: 'بادئة المفتاح', f_api_key: 'مفتاح API', f_sender: 'اسم المرسل', f_body_template: 'قالب الطلب', f_events: 'الأحداث', f_secret: 'سر التوقيع', f_base_url: 'رابط الخدمة', f_model: 'النموذج',
         k_zoom: 'Zoom Events', d_zoom: 'سحب المسجلين حضورياً وإبلاغ زوم بالحضور', zoom_sync: 'مزامنة الآن', zoom_hook: 'رابط Webhook لتطبيق زوم:',
-        zoom_counts: 'المسجلون: {tickets} · حضور مُبلَّغ: {done} · بالانتظار: {pending} · فشل: {failed}', zoom_synced: 'تمت المزامنة: {added} جديد، {removed} ملغى، الإجمالي {total}', zoom_skipped: 'لم تتم المزامنة: الفعالية منتهية أو ملغاة.',
+        zoom_counts: 'المسجلون: {tickets} · رمز زوم مربوط: {qr} · حضور مُبلَّغ: {done} · بالانتظار: {pending} · فشل: {failed}', zoom_synced: 'تمت المزامنة: {added} جديد، {removed} ملغى، الإجمالي {total}', zoom_skipped: 'لم تتم المزامنة: الفعالية منتهية أو ملغاة.',
         zoom_hint: 'أنشئ تطبيق Server-to-Server OAuth في Zoom Marketplace بهذه الصلاحيات. احفظ التكامل أولاً، ثم انسخ رابط Webhook من بطاقته إلى التطبيق. دون Webhook تتم المزامنة كل 5 دقائق.',
-        f_account_id: 'Account ID', f_webhook_secret: 'Webhook Secret Token (اختياري)', f_zoom_event_id: 'معرّف الفعالية في زوم', f_ticket_type_id: 'معرّف نوع التذكرة الحضورية', f_session_id: 'معرّف الجلسة في زوم (اختياري)', f_event_id: 'الفعالية في تنظيم', f_send_card: 'إرسال بطاقة الدخول بالبريد لكل مسجّل جديد',
+        f_account_id: 'Account ID', f_webhook_secret: 'Webhook Secret Token (اختياري)', f_zoom_event_id: 'معرّف الفعالية في زوم', f_ticket_type_id: 'معرّف نوع التذكرة الحضورية', f_session_id: 'معرّف الجلسة في زوم (اختياري)', f_event_id: 'الفعالية في تنظيم', f_send_card: 'إرسال بطاقة تنظيم بالبريد أيضاً (رمز ثانٍ غير رمز زوم)',
         o_log: 'سجل فقط (اختبار)', o_http: 'HTTP API', o_builtin: 'المدمج (خوارزميات محلية)', o_openai_compatible: 'نموذج لغوي متوافق مع OpenAI (داخل الشبكة)',
     },
     settings: {
