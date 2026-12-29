@@ -4,6 +4,7 @@
 ; تثبيت صامت (مثال):
 ;   tanzeem-setup.exe /VERYSILENT /SUPPRESSMSGBOXES /DATADIR="D:\Tanzeem" /PORT=443 /PUBLICURL="https://tanzeem.ksu.edu.sa" /ADMIN=admin@ksu.edu.sa /PFX="C:\certs\tanzeem.pfx" /PFXPASS=secret
 ;   بلا شهادة (HTTP):  /PORT=80
+;   منفذ تحويل http غير 80 (إن كان IIS يستخدمه):  /REDIRECTPORT=8080   أو 0 لإيقاف التحويل
 
 #ifndef AppVersion
   #define AppVersion "1.0.0"
@@ -216,6 +217,7 @@ begin
     if Trim(NetPage.Values[1]) <> '' then Args := Args + ' --public-url ' + AddQuotes(Trim(NetPage.Values[1]));
     if Trim(NetPage.Values[2]) <> '' then Args := Args + ' --admin ' + AddQuotes(Trim(NetPage.Values[2]));
     if Trim(TlsPage.Values[0]) <> '' then Args := Args + ' --pfx ' + AddQuotes(Trim(TlsPage.Values[0])) + ' --pfx-pass ' + AddQuotes(PassPage.Values[0]);
+    if ExpandConstant('{param:REDIRECTPORT|}') <> '' then Args := Args + ' --redirect-port ' + ExpandConstant('{param:REDIRECTPORT|}');
   end;
   Exec(ExpandConstant('{cmd}'), '/c "' + AddQuotes(ExpandConstant('{app}\node\node.exe')) + ' ' + Args + ' > ' + AddQuotes(Log) + ' 2>&1"', '', SW_HIDE, ewWaitUntilTerminated, Code);
   if Code <> 0 then

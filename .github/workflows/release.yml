@@ -43,7 +43,7 @@ jobs:
           $pw = ConvertTo-SecureString 'Test-Pfx-2026!' -AsPlainText -Force
           Export-PfxCertificate -Cert $c -FilePath C:\test.pfx -Password $pw | Out-Null
           $exe = (Get-ChildItem release\*.exe).FullName
-          $p = Start-Process $exe -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/DATADIR=C:\TanzeemData','/PORT=8443','/PUBLICURL=https://localhost:8443','/ADMIN=admin@ksu.edu.sa','/PFX=C:\test.pfx','/PFXPASS=Test-Pfx-2026!','/LOG=C:\tz-setup.log' -Wait -PassThru
+          $p = Start-Process $exe -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/DATADIR=C:\TanzeemData','/PORT=8443','/PUBLICURL=https://localhost:8443','/ADMIN=admin@ksu.edu.sa','/PFX=C:\test.pfx','/PFXPASS=Test-Pfx-2026!','/REDIRECTPORT=8080','/LOG=C:\tz-setup.log' -Wait -PassThru
           Get-Content C:\TanzeemData\install.log
           if ($p.ExitCode -ne 0) { Get-Content C:\tz-setup.log -Tail 50; throw "setup exit $($p.ExitCode)" }
           $summary = Get-Content C:\TanzeemData\install-summary.txt -Raw
@@ -53,7 +53,7 @@ jobs:
           Get-Service tanzeem | Format-List Name, Status, StartType
           # HTTPS + تحويل http
           curl.exe -skf https://127.0.0.1:8443/healthz; if ($LASTEXITCODE) { throw 'https health' }
-          $r = curl.exe -s -o NUL -w '%{http_code}' http://127.0.0.1:80/app
+          $r = curl.exe -s -o NUL -w '%{http_code}' http://127.0.0.1:8080/app
           if ($r -ne '301') { throw "redirect $r" }
           # الدخول بكلمة المرور المؤقتة: يطلب تغييرها ثم التحقق الثنائي
           $body = @{ login = 'admin@ksu.edu.sa'; password = $tmp } | ConvertTo-Json -Compress

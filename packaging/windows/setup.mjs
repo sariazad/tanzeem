@@ -79,7 +79,7 @@ async function install() {
         DATA_DIR: path.join(dataDir, 'data'),
         TLS_PFX: pfx ? path.join(dataDir, 'certificate.pfx') : prev.TLS_PFX,
         TLS_PFX_PASSPHRASE: pfx ? str(opt['pfx-pass']) : prev.TLS_PFX_PASSPHRASE,
-        HTTP_REDIRECT_PORT: tls ? String(str(opt['redirect-port']) || prev.HTTP_REDIRECT_PORT || 80) : undefined,
+        HTTP_REDIRECT_PORT: tls && (str(opt['redirect-port']) || prev.HTTP_REDIRECT_PORT || '80') !== '0' ? String(str(opt['redirect-port']) || prev.HTTP_REDIRECT_PORT || 80) : undefined,
         TRUST_PROXY: prev.TRUST_PROXY || '0',
     };
     // ما أضافه المشرف يدوياً يبقى كما هو
@@ -148,6 +148,11 @@ async function install() {
         throw new Error(`Tanzeem did not start on port ${port}. ${fs.existsSync(log) ? fs.readFileSync(log, 'utf8').slice(-1500) : ''}`);
     }
     say(`running: ${env.PUBLIC_URL}`);
+    if (env.HTTP_REDIRECT_PORT) {
+        const err = path.join(dataDir, 'logs', 'tanzeem-service.out.log');
+        await new Promise((r) => setTimeout(r, 1500));
+        if (fs.existsSync(err) && /http redirect port \d+: EADDRINUSE/.test(fs.readFileSync(err, 'utf8').slice(-4000))) say(`WARNING: port ${env.HTTP_REDIRECT_PORT} is used by another program (often IIS), so http:// does not redirect to https://. HTTPS works normally.`);
+    }
 
     let adminText = '';
     if (str(opt.admin)) {
