@@ -1,5 +1,6 @@
 // تنظيم — الخادم: HTTP + WebSocket في عملية واحدة، SQLite تحفظ كل شيء. يُنشأ من createApp() (والاختبارات تستعمله مباشرة).
 import http from 'node:http';
+import https from 'node:https';
 import fs from 'node:fs';
 import path from 'node:path';
 import { config as defaultConfig } from './config.js';
@@ -167,7 +168,11 @@ export function createApp(opts = {}) {
         });
     }
 
-    const server = http.createServer((req, res) => { handle(req, res); });
+    const tlsOpts = () => {
+        const t = cfg.tls;
+        return t.pfx ? { pfx: fs.readFileSync(t.pfx), passphrase: t.passphrase, minVersion: 'TLSv1.2' } : { cert: fs.readFileSync(t.cert), key: fs.readFileSync(t.key), minVersion: 'TLSv1.2' };
+    };
+    const server = cfg.tls ? https.createServer(tlsOpts(), (req, res) => { handle(req, res); }) : http.createServer((req, res) => { handle(req, res); });
     server.headersTimeout = 30_000;
     server.requestTimeout = 60_000;
 
@@ -224,7 +229,7 @@ export function createApp(opts = {}) {
     };
 }
 
-export const VERSION = '1.2.0';
+export const VERSION = '1.3.0';
 
 /** القيم الأساسية عند أول تشغيل: الأدوار، القالب الافتراضي للبطاقة، والهوية. */
 function bootstrap(app) {

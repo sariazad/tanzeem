@@ -7,3 +7,6 @@ data/uploads/
 test-results/
 playwright-report/
 .tmp/
+packaging/windows/work/
+packaging/windows/stage/
+release/

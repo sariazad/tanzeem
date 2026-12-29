@@ -21,6 +21,28 @@ async function ask(question) {
 }
 
 async function main() {
+    if (cmd === 'admin' && arg && process.env.ADMIN_GENERATE === '1') {
+        // وضع المثبّت: كلمة مرور مؤقتة تُغيَّر عند أول دخول، والحساب القائم لا يُمس عند الترقية
+        const { createApp } = await import('./app.js');
+        const { app, close } = createApp({ noScheduler: true });
+        const email = arg.trim().toLowerCase();
+        const role = one(app.db, "SELECT id FROM roles WHERE key = 'super_admin'");
+        let u = one(app.db, 'SELECT id FROM users WHERE email = ?', email);
+        if (u) {
+            run(app.db, "INSERT OR IGNORE INTO user_roles (user_id, role_id, scope_type) VALUES (?, ?, 'all')", u.id, role.id);
+            console.log(`Administrator: ${email} (already exists, password unchanged)`);
+        } else {
+            const crypto = await import('node:crypto');
+            const pick = (set, n) => Array.from(crypto.randomBytes(n), (b) => set[b % set.length]).join('');
+            const pass = `${pick('ABCDEFGHJKLMNPQRSTUVWXYZ', 4)}-${pick('abcdefghijkmnpqrstuvwxyz', 4)}-${pick('23456789', 4)}`;
+            u = { id: Number(run(app.db, 'INSERT INTO users (name, email, pass_hash, must_change_password) VALUES (?,?,?,1)', arg2 || 'مدير النظام', email, hashPassword(pass)).lastInsertRowid) };
+            run(app.db, "INSERT OR IGNORE INTO user_roles (user_id, role_id, scope_type) VALUES (?, ?, 'all')", u.id, role.id);
+            app.audit.record({ name: 'installer' }, 'users.cli_admin', 'users', u.id);
+            console.log(`Administrator: ${email}\nTemporary password: ${pass}\n(You will be asked to change it, then to set up two-factor sign-in.)`);
+        }
+        close();
+        return;
+    }
     if (cmd === 'admin' && arg) {
         const { createApp } = await import('./app.js');
         const { app, close } = createApp({ noScheduler: true });

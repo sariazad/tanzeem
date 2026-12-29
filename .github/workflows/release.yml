@@ -1,0 +1,94 @@
+# تنظيم — بناء مثبّت Windows الكامل (يعمل دون إنترنت) واختباره على Windows Server حقيقي:
+#   tanzeem-<v>-windows-x64-setup.exe  (Node + تنظيم + الواجهة + Print Agent + خدمة Windows)
+# عند دفع وسم v* يُنشر في GitHub Releases. ويمكن تشغيله يدوياً (Actions ← release ← Run workflow).
+name: release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - name: Version
+        shell: pwsh
+        run: |
+          $base = (node -p "require('./package.json').version").Trim()
+          if ($env:GITHUB_REF_TYPE -eq 'tag') { $v = $env:GITHUB_REF_NAME -replace '^v','' } else { $v = "$base-$((git rev-parse --short HEAD).Trim())" }
+          "TANZEEM_VERSION=$v" >> $env:GITHUB_ENV; Write-Host "version: $v"
+      - name: Build installer
+        shell: pwsh
+        run: ./packaging/windows/build.ps1
+        env: { GITHUB_TOKEN: '${{ github.token }}' }
+      - name: "Test: unit + API on Windows"
+        shell: pwsh
+        run: |
+          $env:NODE_NO_WARNINGS = '1'
+          npx vitest run
+      - name: "Test: silent HTTPS install, sign-in, upgrade, backup, uninstall"
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          # شهادة تجريبية بدل شهادة الجامعة
+          $c = New-SelfSignedCertificate -DnsName localhost -CertStoreLocation Cert:\LocalMachine\My
+          $pw = ConvertTo-SecureString 'Test-Pfx-2026!' -AsPlainText -Force
+          Export-PfxCertificate -Cert $c -FilePath C:\test.pfx -Password $pw | Out-Null
+          $exe = (Get-ChildItem release\*.exe).FullName
+          $p = Start-Process $exe -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/DATADIR=C:\TanzeemData','/PORT=8443','/PUBLICURL=https://localhost:8443','/ADMIN=admin@ksu.edu.sa','/PFX=C:\test.pfx','/PFXPASS=Test-Pfx-2026!','/LOG=C:\tz-setup.log' -Wait -PassThru
+          Get-Content C:\TanzeemData\install.log
+          if ($p.ExitCode -ne 0) { Get-Content C:\tz-setup.log -Tail 50; throw "setup exit $($p.ExitCode)" }
+          $summary = Get-Content C:\TanzeemData\install-summary.txt -Raw
+          $summary
+          if ($summary -notmatch 'Temporary password: (\S+)') { throw 'no admin' }
+          $tmp = $Matches[1]
+          Get-Service tanzeem | Format-List Name, Status, StartType
+          # HTTPS + تحويل http
+          curl.exe -skf https://127.0.0.1:8443/healthz; if ($LASTEXITCODE) { throw 'https health' }
+          $r = curl.exe -s -o NUL -w '%{http_code}' http://127.0.0.1:80/app
+          if ($r -ne '301') { throw "redirect $r" }
+          # الدخول بكلمة المرور المؤقتة: يطلب تغييرها ثم التحقق الثنائي
+          $body = @{ login = 'admin@ksu.edu.sa'; password = $tmp } | ConvertTo-Json -Compress
+          $login = curl.exe -sk -H 'content-type: application/json' -H 'X-Requested-With: tanzeem' -H 'origin: https://localhost:8443' -d $body https://127.0.0.1:8443/api/v1/auth/login
+          $login
+          if ($login -notmatch '"mustChangePassword":true') { throw 'login failed' }
+          # الواجهة مبنية ومرفقة
+          if ((curl.exe -skf https://127.0.0.1:8443/login) -notmatch '<script') { throw 'ui missing' }
+          $secret = (Select-String -Path C:\TanzeemData\tanzeem.env -Pattern '^APP_SECRET=').Line
+          # ترقية فوق النسخة الحالية: نفس السر، والمدير لا يُمس
+          $p = Start-Process $exe -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/ADMIN=admin@ksu.edu.sa' -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "upgrade exit $($p.ExitCode)" }
+          if ((Select-String -Path C:\TanzeemData\tanzeem.env -Pattern '^APP_SECRET=').Line -ne $secret) { throw 'secret changed on upgrade' }
+          curl.exe -skf https://127.0.0.1:8443/healthz; if ($LASTEXITCODE) { throw 'health after upgrade' }
+          & 'C:\Program Files\Tanzeem\tanzeem-backup.cmd'
+          if (-not (Get-ChildItem C:\TanzeemData\backups\*.sqlite)) { Get-Content C:\TanzeemData\logs\backup.log; throw 'no backup' }
+          & 'C:\Program Files\Tanzeem\tanzeem.cmd' verify-audit
+          # إلغاء التثبيت: تُزال الخدمة وتبقى البيانات
+          Start-Process 'C:\Program Files\Tanzeem\unins000.exe' -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES' -Wait
+          Start-Sleep 5
+          if (Get-Service tanzeem -ErrorAction SilentlyContinue) { throw 'service still installed' }
+          if (-not (Test-Path C:\TanzeemData\data\tanzeem.sqlite)) { throw 'data removed' }
+          Write-Host 'ALL GOOD'
+      - name: Checksum
+        shell: pwsh
+        run: Get-ChildItem release\*.exe | ForEach-Object { "$((Get-FileHash $_ -Algorithm SHA256).Hash.ToLower())  $($_.Name)" } | Tee-Object release\SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tanzeem-windows
+          path: release/*
+          compression-level: 0
+      - uses: softprops/action-gh-release@v2
+        if: startsWith(github.ref, 'refs/tags/v')
+        with:
+          files: release/*
+          body: |
+            مثبّت تنظيم الكامل لـ **Windows Server 2019 / 2022 / 2025** يعمل دون إنترنت: `tanzeem-*-windows-x64-setup.exe`
+            التفاصيل: docs/install-windows.md

@@ -1,5 +1,11 @@
 # سجل التغييرات
 
+## 1.3.0 — 2026-12-29
+
+### جديد
+- **مثبّت Windows كامل يعمل دون إنترنت** (`tanzeem-<v>-windows-x64-setup.exe`): فيه Node.js والنظام والواجهة وPrint Agent وخدمة Windows. يخدم HTTPS مباشرة بشهادة الجامعة (.pfx) بلا IIS، ويضبط الجدار الناري والنسخ الاحتياطي اليومي، وينشئ المدير بكلمة مرور مؤقتة. يُبنى ويُختبر تلقائياً على Windows Server في GitHub Actions. الدليل: `docs/install-windows.md`.
+- HTTPS مباشر من الخادم (`TLS_PFX` أو `TLS_CERT`/`TLS_KEY`) مع تحويل http (`HTTP_REDIRECT_PORT`)، وملف إعدادات خارجي (`TANZEEM_CONFIG`).
+
 ## 1.5.0 — 2026-12-28
 
 ### جديد
