@@ -61,7 +61,7 @@ jobs:
           $login
           if ($login -notmatch '"mustChangePassword":true') { throw 'login failed' }
           # الواجهة مبنية ومرفقة
-          if ((curl.exe -skf https://127.0.0.1:8443/login) -notmatch '<script') { throw 'ui missing' }
+          if (((curl.exe -skf https://127.0.0.1:8443/login) -join "`n") -notmatch '<script') { throw 'ui missing' }
           $secret = (Select-String -Path C:\TanzeemData\tanzeem.env -Pattern '^APP_SECRET=').Line
           # ترقية فوق النسخة الحالية: نفس السر، والمدير لا يُمس
           $p = Start-Process $exe -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/ADMIN=admin@ksu.edu.sa' -Wait -PassThru
