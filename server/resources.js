@@ -1,4 +1,4 @@
-// تنظيم — CRUD عام مولَّد من shared/resources.js: بحث، فلاتر، ترتيب، ترقيم، تصدير، صلاحيات بنطاق، وتدقيق.
+// حيّاك — CRUD عام مولَّد من shared/resources.js: بحث، فلاتر، ترتيب، ترقيم، تصدير، صلاحيات بنطاق، وتدقيق.
 import { RESOURCES, coerce } from '../shared/resources.js';
 import { one, all, run } from './db.js';
 import { fail, toCsv } from './http.js';

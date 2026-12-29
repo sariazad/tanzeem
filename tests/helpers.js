@@ -1,4 +1,4 @@
-// تنظيم — أدوات الاختبار: خادم حقيقي على منفذ عشوائي بقاعدة في الذاكرة، وعميل HTTP بالكوكيز.
+// حيّاك — أدوات الاختبار: خادم حقيقي على منفذ عشوائي بقاعدة في الذاكرة، وعميل HTTP بالكوكيز.
 import { createApp } from '../server/app.js';
 import { seedDemo } from '../server/seed.js';
 import { totp } from '../server/security.js';

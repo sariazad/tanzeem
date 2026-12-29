@@ -1,4 +1,4 @@
-// تنظيم — تصدير الجداول: CSV (UTF-8 مع BOM ليفتح بالعربية في Excel) وExcel (xlsx من اليمين لليسار).
+// حيّاك — تصدير الجداول: CSV (UTF-8 مع BOM ليفتح بالعربية في Excel) وExcel (xlsx من اليمين لليسار).
 // كاتب xlsx مدمج صغير (OOXML + ZIP) بلا اعتماديات خارجية، فلا تدخل مكتبة تحليل ملفات إلى الخادم.
 import zlib from 'node:zlib';
 import { toCsv } from './http.js';

@@ -1,4 +1,4 @@
-// تنظيم — طبقة التكامل: البريد (SMTP) والرسائل النصية (محوّل قابل للتبديل) وActive Directory وOIDC
+// حيّاك — طبقة التكامل: البريد (SMTP) والرسائل النصية (محوّل قابل للتبديل) وActive Directory وOIDC
 // والتقويم (ICS) وWebhooks الصادرة ومزوّد الذكاء الاصطناعي. الإعدادات مشفّرة في قاعدة البيانات.
 import crypto from 'node:crypto';
 import nodemailer from 'nodemailer';
@@ -184,7 +184,7 @@ export function makeIntegrations(app) {
                 const sig = crypto.createHmac('sha256', c.secret || '').update(d.payload).digest('hex');
                 let status = 0;
                 try {
-                    const r = await fetch(c.url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Tanzeem-Event': d.event, 'X-Tanzeem-Signature': `sha256=${sig}`, 'X-Tanzeem-Delivery': String(d.id) }, body: d.payload, signal: AbortSignal.timeout(10000) });
+                    const r = await fetch(c.url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Hayyak-Event': d.event, 'X-Hayyak-Signature': `sha256=${sig}`, 'X-Hayyak-Delivery': String(d.id) }, body: d.payload, signal: AbortSignal.timeout(10000) });
                     status = r.status;
                 } catch { status = 0; }
                 const ok = status >= 200 && status < 300;
@@ -202,7 +202,7 @@ export function makeIntegrations(app) {
         const esc = (s) => String(s || '').replace(/[\\;,]/g, (m) => '\\' + m).replace(/\n/g, '\\n');
         const dt = (s) => new Date(s).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
         const host = new URL(app.cfg.publicUrl).host;
-        const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Tanzeem//Events//AR', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:Tanzeem'];
+        const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Hayyak//Events//AR', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:Hayyak'];
         for (const e of events) {
             lines.push('BEGIN:VEVENT', `UID:${e.uid}@${host}`, `DTSTAMP:${dt(new Date())}`, `DTSTART:${dt(e.start)}`, `DTEND:${dt(e.end)}`, `SUMMARY:${esc(e.title)}`, `LOCATION:${esc(e.location)}`, `DESCRIPTION:${esc(e.description)}`, 'END:VEVENT');
         }
@@ -235,11 +235,11 @@ export function makeIntegrations(app) {
             if (row.kind === 'smtp') {
                 const t = nodemailer.createTransport({ host: c.host, port: Number(c.port || 587), secure: Number(c.port) === 465, auth: c.user ? { user: c.user, pass: c.password } : undefined, connectionTimeout: 10000 });
                 await t.verify();
-                if (body.to) await t.sendMail({ from: c.from || c.user, to: body.to, subject: 'Tanzeem test', text: 'SMTP OK' });
+                if (body.to) await t.sendMail({ from: c.from || c.user, to: body.to, subject: 'Hayyak test', text: 'SMTP OK' });
                 message = 'SMTP verified';
             } else if (row.kind === 'sms') {
                 if (c.provider === 'log') message = 'log mode';
-                else if (body.to) { await sendSms({ to: body.to, message: 'Tanzeem test' }); message = 'sent'; } else { const u = new URL(c.url.replaceAll('{to}', '0').replaceAll('{message}', 't').replaceAll('{sender}', '')); message = `endpoint ${u.host}`; }
+                else if (body.to) { await sendSms({ to: body.to, message: 'Hayyak test' }); message = 'sent'; } else { const u = new URL(c.url.replaceAll('{to}', '0').replaceAll('{message}', 't').replaceAll('{sender}', '')); message = `endpoint ${u.host}`; }
             } else if (row.kind === 'ldap') {
                 const client = await ldapClient(c);
                 await client.bind(c.bind_dn, c.bind_password);
@@ -251,7 +251,7 @@ export function makeIntegrations(app) {
                 message = `issuer ${d.issuer}`;
             } else if (row.kind === 'webhook') {
                 const payload = JSON.stringify({ event: 'ping', at: new Date().toISOString() });
-                const r = await fetch(c.url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Tanzeem-Event': 'ping', 'X-Tanzeem-Signature': 'sha256=' + crypto.createHmac('sha256', c.secret || '').update(payload).digest('hex') }, body: payload, signal: AbortSignal.timeout(10000) });
+                const r = await fetch(c.url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Hayyak-Event': 'ping', 'X-Hayyak-Signature': 'sha256=' + crypto.createHmac('sha256', c.secret || '').update(payload).digest('hex') }, body: payload, signal: AbortSignal.timeout(10000) });
                 if (!r.ok) throw new Error(`HTTP ${r.status}`);
                 message = `HTTP ${r.status}`;
             } else if (row.kind === 'calendar') {

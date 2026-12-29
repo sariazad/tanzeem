@@ -2,8 +2,8 @@
     "name": "tanzeem",
     "private": true,
     "type": "module",
-    "version": "1.3.0",
-    "description": "تنظيم — المنظومة الذكية لإدارة الفعاليات والزوار",
+    "version": "1.4.0",
+    "description": "حيّاك (Hayyak) — المنظومة الذكية لإدارة الفعاليات والزوار",
     "engines": {
         "node": ">=22.13"
     },

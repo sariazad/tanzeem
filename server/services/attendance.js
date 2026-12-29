@@ -1,4 +1,4 @@
-// تنظيم — الاعتمادات (رموز QR) والتحقق وتسجيل الدخول والخروج والإشغال اللحظي.
+// حيّاك — الاعتمادات (رموز QR) والتحقق وتسجيل الدخول والخروج والإشغال اللحظي.
 // القواعد: الرمز لا يحمل بيانات شخصية؛ التحقق من الخادم؛ لا دخول مزدوج قبل خروج؛ الزائر المحظور يُرفض وينبَّه الأمن.
 import crypto from 'node:crypto';
 import { one, all, run, tx } from '../db.js';
@@ -43,7 +43,7 @@ export function makeAttendance(app) {
 
     /** التحقق من الرمز وحده (دون تسجيل). */
     function verify(token, subjectId) {
-        // رمز زوم مقبول كرمز تنظيم: يُستبدل باعتماد صاحب التذكرة ثم تسري عليه كل القواعد
+        // رمز زوم مقبول كرمز حيّاك: يُستبدل باعتماد صاحب التذكرة ثم تسري عليه كل القواعد
         const viaZoom = app.zoom?.credentialFor(token, subjectId);
         if (viaZoom) token = tokenFor(viaZoom);
         const p = parseCredential(token);

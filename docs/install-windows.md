@@ -1,15 +1,15 @@
-# تثبيت تنظيم على Windows Server دون إنترنت
+# تثبيت حيّاك على Windows Server دون إنترنت
 
-مثبّت واحد: `tanzeem-<الإصدار>-windows-x64-setup.exe`. فيه كل ما يحتاجه النظام، فلا يتصل السيرفر بالإنترنت أثناء التثبيت ولا بعده:
+مثبّت واحد: `hayyak-<الإصدار>-windows-x64-setup.exe`. فيه كل ما يحتاجه النظام، فلا يتصل السيرفر بالإنترنت أثناء التثبيت ولا بعده:
 
 | المكوّن | الدور |
 |---|---|
 | Node.js 22 (نسخة محمولة) | تشغيل النظام |
-| كود تنظيم ومكتباته والواجهة المبنية | النظام نفسه، مع قاعدة SQLite مدمجة |
+| كود حيّاك ومكتباته والواجهة المبنية | النظام نفسه، مع قاعدة SQLite مدمجة |
 | WinSW | خدمة Windows تبدأ مع الإقلاع وتعيد التشغيل عند أي توقف |
 | Print Agent | أداة طابعات البطاقات على الشبكة (`app\tools\print-agent`) |
 
-لا يحتاج النظام IIS ولا Nginx ولا قاعدة بيانات منفصلة: تنظيم يخدم HTTPS مباشرة بشهادة الجامعة.
+لا يحتاج النظام IIS ولا Nginx ولا قاعدة بيانات منفصلة: حيّاك يخدم HTTPS مباشرة بشهادة الجامعة.
 
 ## المتطلبات
 
@@ -19,7 +19,7 @@
 | المعالج والذاكرة | 4 vCPU و8 GB |
 | القرص | 100 GB SSD لمجلد البيانات |
 | الشبكة | المنفذ 443 للداخل (و80 للتحويل). لا شيء آخر يلزم للتشغيل |
-| الشهادة | ملف `.pfx` لاسم الخادم (مثل `tanzeem.ksu.edu.sa`) مع كلمة مروره |
+| الشهادة | ملف `.pfx` لاسم الخادم (مثل `hayyak.ksu.edu.sa`) مع كلمة مروره |
 | الحساب | حساب مسؤول (Administrator) لتشغيل المثبّت |
 
 **لماذا HTTPS ضروري:** كاميرا الجوال (مسح QR) والتقاط صور الكشك والتطبيق على الشاشة الرئيسية لا تعمل في المتصفحات إلا عبر HTTPS.
@@ -28,10 +28,10 @@
 
 1. انسخ ملف المثبّت والشهادة `.pfx` إلى السيرفر (قرص USB أو مجلد مشترك).
 2. شغّل المثبّت كمسؤول، واختر اللغة.
-3. **مجلد البيانات:** الافتراضي `C:\ProgramData\Tanzeem`. اختر قرصاً منفصلاً إن وُجد، مثل `D:\Tanzeem`.
+3. **مجلد البيانات:** الافتراضي `C:\ProgramData\Hayyak`. اختر قرصاً منفصلاً إن وُجد، مثل `D:\Hayyak`.
 4. **الشبكة والمدير:**
    - المنفذ: `443`.
-   - العنوان العام: `https://tanzeem.ksu.edu.sa` (يجب أن يطابق اسم الشهادة وسجل DNS).
+   - العنوان العام: `https://hayyak.ksu.edu.sa` (يجب أن يطابق اسم الشهادة وسجل DNS).
    - بريد مدير النظام.
 5. **الشهادة:** اختر ملف `.pfx`، ثم أدخل كلمة مروره.
 6. انتهى. تظهر رسالة فيها العنوان و**كلمة مرور مؤقتة** للمدير. احفظها: عند أول دخول يطلب النظام تغييرها ثم إعداد التحقق الثنائي.
@@ -41,18 +41,18 @@
 ## التثبيت الصامت (لفرق البنية التحتية)
 
 ```bat
-tanzeem-1.3.0-windows-x64-setup.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART ^
-  /DATADIR="D:\Tanzeem" /PORT=443 /PUBLICURL="https://tanzeem.ksu.edu.sa" ^
-  /ADMIN=admin@ksu.edu.sa /PFX="C:\certs\tanzeem.pfx" /PFXPASS="..." /LOG="C:\tanzeem-setup.log"
+hayyak-1.4.0-windows-x64-setup.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART ^
+  /DATADIR="D:\Hayyak" /PORT=443 /PUBLICURL="https://hayyak.ksu.edu.sa" ^
+  /ADMIN=admin@ksu.edu.sa /PFX="C:\certs\hayyak.pfx" /PFXPASS="..." /LOG="C:\hayyak-setup.log"
 ```
 
 ## ما يفعله المثبّت
 
-1. ينسخ البرنامج إلى `C:\Program Files\Tanzeem`.
-2. ينشئ `tanzeem.env` في مجلد البيانات، ويولّد `APP_SECRET` عشوائياً، وينسخ الشهادة بجانبه. الملفان للمسؤولين والنظام فقط.
-3. يفتح منفذي 443 و80 في جدار Windows (قاعدة اسمها `Tanzeem`).
-4. يسجّل خدمة `tanzeem` تبدأ تلقائياً وتعيد التشغيل عند التوقف.
-5. يجدول نسخة احتياطية يومية الساعة 2:30 فجراً (مهمة `Tanzeem Backup`)، ويحتفظ بآخر 14 نسخة.
+1. ينسخ البرنامج إلى `C:\Program Files\Hayyak`.
+2. ينشئ `hayyak.env` في مجلد البيانات، ويولّد `APP_SECRET` عشوائياً، وينسخ الشهادة بجانبه. الملفان للمسؤولين والنظام فقط.
+3. يفتح منفذي 443 و80 في جدار Windows (قاعدة اسمها `Hayyak`).
+4. يسجّل خدمة `hayyak` تبدأ تلقائياً وتعيد التشغيل عند التوقف.
+5. يجدول نسخة احتياطية يومية الساعة 2:30 فجراً (مهمة `Hayyak Backup`)، ويحتفظ بآخر 14 نسخة.
 6. ينتظر حتى يعمل النظام، ثم ينشئ حساب المدير.
 
 ## الإدارة اليومية
@@ -60,13 +60,13 @@ tanzeem-1.3.0-windows-x64-setup.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART ^
 من «موجّه الأوامر» كمسؤول:
 
 ```bat
-"C:\Program Files\Tanzeem\tanzeem.cmd" status          حالة الخدمة
-"C:\Program Files\Tanzeem\tanzeem.cmd" restart         إعادة التشغيل (بعد تعديل tanzeem.env)
-"C:\Program Files\Tanzeem\tanzeem.cmd" logs            متابعة السجل مباشرة
-"C:\Program Files\Tanzeem\tanzeem.cmd" admin a@ksu.edu.sa   إنشاء مدير أو إعادة تعيين كلمة مروره
-"C:\Program Files\Tanzeem\tanzeem.cmd" backup E:\Backups     نسخة احتياطية فورية
-"C:\Program Files\Tanzeem\tanzeem.cmd" restore <ملف>         استعادة (أوقف الخدمة أولاً)
-"C:\Program Files\Tanzeem\tanzeem.cmd" verify-audit          التحقق من سلامة سجل التدقيق
+"C:\Program Files\Hayyak\hayyak.cmd" status          حالة الخدمة
+"C:\Program Files\Hayyak\hayyak.cmd" restart         إعادة التشغيل (بعد تعديل hayyak.env)
+"C:\Program Files\Hayyak\hayyak.cmd" logs            متابعة السجل مباشرة
+"C:\Program Files\Hayyak\hayyak.cmd" admin a@ksu.edu.sa   إنشاء مدير أو إعادة تعيين كلمة مروره
+"C:\Program Files\Hayyak\hayyak.cmd" backup E:\Backups     نسخة احتياطية فورية
+"C:\Program Files\Hayyak\hayyak.cmd" restore <ملف>         استعادة (أوقف الخدمة أولاً)
+"C:\Program Files\Hayyak\hayyak.cmd" verify-audit          التحقق من سلامة سجل التدقيق
 ```
 
 ## الترقية
@@ -75,9 +75,9 @@ tanzeem-1.3.0-windows-x64-setup.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART ^
 
 ## تجديد الشهادة
 
-1. انسخ الشهادة الجديدة فوق `certificate.pfx` في مجلد البيانات (أو عدّل `TLS_PFX` في `tanzeem.env`).
+1. انسخ الشهادة الجديدة فوق `certificate.pfx` في مجلد البيانات (أو عدّل `TLS_PFX` في `hayyak.env`).
 2. إن تغيّرت كلمة مرورها، عدّل `TLS_PFX_PASSPHRASE`.
-3. `tanzeem.cmd restart`.
+3. `hayyak.cmd restart`.
 
 ## إلغاء التثبيت
 
@@ -85,7 +85,7 @@ tanzeem-1.3.0-windows-x64-setup.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART ^
 
 ## نقاط أمنية مهمة
 
-- **`APP_SECRET`** في `tanzeem.env` يوقّع رموز QR ويشفّر البيانات الحساسة. احفظ نسخة منه في خزنة الأسرار. إن ضاع لا يمكن استرجاع البيانات المشفرة.
+- **`APP_SECRET`** في `hayyak.env` يوقّع رموز QR ويشفّر البيانات الحساسة. احفظ نسخة منه في خزنة الأسرار. إن ضاع لا يمكن استرجاع البيانات المشفرة.
 - استثنِ مجلد `data` من الفحص اللحظي لمضاد الفيروسات (يبطئ القاعدة وقد يقفل ملفاتها)، مع إبقاء الفحص المجدول.
 - انسخ مجلد `backups` يومياً إلى تخزين آخر خارج السيرفر.
 - لا تفعّل `SEED_DEMO` على سيرفر الإنتاج.
@@ -95,8 +95,8 @@ tanzeem-1.3.0-windows-x64-setup.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART ^
 
 | العَرَض | الحل |
 |---|---|
-| «ثُبّت تنظيم لكن تعذّر تشغيله» | افتح `install.log` و`logs\tanzeem-service.err.log` في مجلد البيانات |
-| `EADDRINUSE` في السجل | المنفذ مستخدم (غالباً IIS على 443 أو 80). أوقف الموقع الآخر أو اختر منفذاً آخر. لمنفذ التحويل فقط: ثبّت بـ `/REDIRECTPORT=8080` أو `0` لإيقافه، أو عدّل `HTTP_REDIRECT_PORT` في `tanzeem.env` |
-| خطأ في الشهادة (`mac verify failure`) | كلمة مرور `.pfx` غير صحيحة. صحّحها في `tanzeem.env` ثم `restart` |
+| «ثُبّت حيّاك لكن تعذّر تشغيله» | افتح `install.log` و`logs\hayyak-service.err.log` في مجلد البيانات |
+| `EADDRINUSE` في السجل | المنفذ مستخدم (غالباً IIS على 443 أو 80). أوقف الموقع الآخر أو اختر منفذاً آخر. لمنفذ التحويل فقط: ثبّت بـ `/REDIRECTPORT=8080` أو `0` لإيقافه، أو عدّل `HTTP_REDIRECT_PORT` في `hayyak.env` |
+| خطأ في الشهادة (`mac verify failure`) | كلمة مرور `.pfx` غير صحيحة. صحّحها في `hayyak.env` ثم `restart` |
 | الجوالات لا تفتح الموقع | تحقق من سجل DNS، ومن أن الشهادة لاسم الخادم نفسه وصادرة من جهة موثوقة |
 | الأكشاك لا تتحدث لحظياً | جدار حماية وسيط يمنع WebSocket على 443 |

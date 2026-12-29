@@ -1,4 +1,4 @@
-// تنظيم — صفحة الدخول: محلي أو Active Directory أو الدخول الموحد (SSO)، ثم التحقق الثنائي (أو تفعيله إن كان إلزامياً).
+// حيّاك — صفحة الدخول: محلي أو Active Directory أو الدخول الموحد (SSO)، ثم التحقق الثنائي (أو تفعيله إن كان إلزامياً).
 import '../core/style.css';
 import { h, icon, clear } from '../core/dom.js';
 import { t, setLang, getLang, pick } from '../core/i18n.js';

@@ -1,4 +1,4 @@
-// تنظيم — اتصال لحظي واحد يعيد الاتصال تلقائياً ويعيد الاشتراك بالقنوات.
+// حيّاك — اتصال لحظي واحد يعيد الاتصال تلقائياً ويعيد الاشتراك بالقنوات.
 export function connect({ query = '', onStatus } = {}) {
     let ws = null, alive = false, retry = 0, closed = false;
     const channels = new Set();

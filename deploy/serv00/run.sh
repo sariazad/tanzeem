@@ -1,5 +1,5 @@
 #!/bin/sh
-# تنظيم — تشغيل الخادم في الخلفية (يستدعيه keepalive.sh و deploy.sh).
+# حيّاك — تشغيل الخادم في الخلفية (يستدعيه keepalive.sh و deploy.sh).
 BASE="$HOME/tanzeem"
 APP="$BASE/app"
 cd "$APP" || exit 1

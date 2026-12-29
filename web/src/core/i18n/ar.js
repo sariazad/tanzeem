@@ -1,4 +1,4 @@
-// تنظيم — النصوص العربية. كل نص ظاهر في الواجهة هنا (لا نصوص مكتوبة مباشرة في الكود).
+// حيّاك — النصوص العربية. كل نص ظاهر في الواجهة هنا (لا نصوص مكتوبة مباشرة في الكود).
 export default {
     common: {
         sep: '، ', other_lang: 'EN', 
@@ -269,7 +269,7 @@ export default {
         new_key: 'مفتاح جديد', no_keys: 'لا توجد مفاتيح', prefix: 'البادئة', last_used: 'آخر استخدام', revoked: 'ملغى', active: 'فعّال', revoke: 'إلغاء', revoke_confirm: 'سيتوقف المفتاح فوراً. هل تتابع؟',
         key_created: 'تم إنشاء المفتاح', key_once: 'انسخ المفتاح الآن؛ لن يظهر مرة أخرى.',
         oidc_hint: 'لـ SAML 2.0 استخدم وسيط هوية (مثل Keycloak) واربطه هنا عبر OIDC. عنوان العودة:', sms_hint: 'محوّل HTTP عام يناسب مزودي الرسائل المحليين: المتغيرات {to} و {message} و {sender}.',
-        calendar_hint: 'موجز ICS للفعاليات المنشورة والزيارات المعتمدة؛ اشترك به من Outlook/Exchange أو Google Calendar.', webhook_hint: 'كل إرسال موقّع بـ HMAC-SHA256 في الترويسة X-Tanzeem-Signature مع إعادة المحاولة تلقائياً.',
+        calendar_hint: 'موجز ICS للفعاليات المنشورة والزيارات المعتمدة؛ اشترك به من Outlook/Exchange أو Google Calendar.', webhook_hint: 'كل إرسال موقّع بـ HMAC-SHA256 في الترويسة X-Hayyak-Signature مع إعادة المحاولة تلقائياً.',
         k_oidc: 'الهوية الموحدة (SSO)', k_ldap: 'Active Directory', k_calendar: 'التقويم', k_smtp: 'البريد (SMTP)', k_sms: 'الرسائل النصية', k_webhook: 'Webhooks', k_ai: 'الذكاء الاصطناعي', k_printers: 'أجهزة الطباعة',
         d_oidc: 'OIDC — ويدعم SAML عبر وسيط', d_ldap: 'دخول الموظفين والبحث في الدليل', d_calendar: 'Exchange / Google عبر ICS', d_smtp: 'إرسال الدعوات والتقارير', d_sms: 'مزوّد قابل للتبديل', d_webhook: 'إشعارات صادرة للأنظمة الأخرى',
         d_ai: 'مزوّد قابل للتبديل وداخل الشبكة', d_printers: 'الطابعات تُدار كأجهزة مع Print Agent',

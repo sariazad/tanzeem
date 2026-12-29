@@ -1,4 +1,4 @@
-// تنظيم — وثيقة OpenAPI 3.1 مولّدة من المسارات وتعريف الموارد (تُستورد في Swagger أو بوابة API Management مثل Apigee).
+// حيّاك — وثيقة OpenAPI 3.1 مولّدة من المسارات وتعريف الموارد (تُستورد في Swagger أو بوابة API Management مثل Apigee).
 import { RESOURCES } from '../shared/resources.js';
 import { VERSION } from './app.js';
 
@@ -43,7 +43,7 @@ export function buildOpenApi(router, cfg) {
     }
     return {
         openapi: '3.1.0',
-        info: { title: 'Tanzeem — تنظيم API', version: VERSION, description: 'المنظومة الذكية لإدارة الفعاليات والزوار. المصادقة: جلسة (كوكي tz_sid + ترويسة X-Requested-With: tanzeem للطلبات المعدِّلة)، أو مفتاح API في X-API-Key، أو رمز جهاز في X-Device-Token. الأخطاء بصيغة {error, errors[]}. الـ Webhooks الصادرة موقّعة بترويسة X-Tanzeem-Signature: sha256=HMAC(secret, body).' },
+        info: { title: 'Hayyak — حيّاك API', version: VERSION, description: 'المنظومة الذكية لإدارة الفعاليات والزوار. المصادقة: جلسة (كوكي tz_sid + ترويسة X-Requested-With: tanzeem للطلبات المعدِّلة)، أو مفتاح API في X-API-Key، أو رمز جهاز في X-Device-Token. الأخطاء بصيغة {error, errors[]}. الـ Webhooks الصادرة موقّعة بترويسة X-Hayyak-Signature: sha256=HMAC(secret, body).' },
         servers: [{ url: cfg.publicUrl }],
         components: {
             schemas,

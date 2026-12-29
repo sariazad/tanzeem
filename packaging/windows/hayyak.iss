@@ -1,8 +1,8 @@
-; تنظيم — مثبّت Windows (Inno Setup 6). كل شيء داخل الحزمة: Node.js، كود تنظيم ومكتباته والواجهة المبنية،
+; حيّاك — مثبّت Windows (Inno Setup 6). كل شيء داخل الحزمة: Node.js، كود حيّاك ومكتباته والواجهة المبنية،
 ; أداة Print Agent، وWinSW للخدمة. التثبيت لا يحتاج إنترنت. يُبنى من packaging/windows/build.ps1.
 ;
 ; تثبيت صامت (مثال):
-;   tanzeem-setup.exe /VERYSILENT /SUPPRESSMSGBOXES /DATADIR="D:\Tanzeem" /PORT=443 /PUBLICURL="https://tanzeem.ksu.edu.sa" /ADMIN=admin@ksu.edu.sa /PFX="C:\certs\tanzeem.pfx" /PFXPASS=secret
+;   hayyak-setup.exe /VERYSILENT /SUPPRESSMSGBOXES /DATADIR="D:\Hayyak" /PORT=443 /PUBLICURL="https://hayyak.ksu.edu.sa" /ADMIN=admin@ksu.edu.sa /PFX="C:\certs\hayyak.pfx" /PFXPASS=secret
 ;   بلا شهادة (HTTP):  /PORT=80
 ;   منفذ تحويل http غير 80 (إن كان IIS يستخدمه):  /REDIRECTPORT=8080   أو 0 لإيقاف التحويل
 
@@ -21,16 +21,16 @@
 
 [Setup]
 AppId={{B3E7D2A1-5C84-4F6E-A9B0-2D7C1E8F4A63}
-AppName=Tanzeem
-AppVerName=Tanzeem {#AppVersion}
+AppName=Hayyak
+AppVerName=Hayyak {#AppVersion}
 AppVersion={#AppVersion}
 AppPublisher=King Saud University
 VersionInfoVersion={#NumVersion}
-DefaultDirName={autopf}\Tanzeem
-DefaultGroupName=Tanzeem
+DefaultDirName={autopf}\Hayyak
+DefaultGroupName=Hayyak
 DisableProgramGroupPage=yes
 OutputDir={#OutDir}
-OutputBaseFilename=tanzeem-{#AppVersion}-windows-x64-setup
+OutputBaseFilename=hayyak-{#AppVersion}-windows-x64-setup
 Compression=lzma2/max
 SolidCompression=yes
 ArchitecturesAllowed=x64compatible
@@ -38,7 +38,7 @@ ArchitecturesInstallIn64BitMode=x64compatible
 PrivilegesRequired=admin
 MinVersion=10.0.17763
 WizardStyle=modern
-UninstallDisplayName=Tanzeem ({#AppVersion})
+UninstallDisplayName=Hayyak ({#AppVersion})
 SetupLogging=yes
 CloseApplications=no
 
@@ -50,13 +50,13 @@ Name: "arabic"; MessagesFile: "compiler:Languages\Arabic.isl"
 
 [CustomMessages]
 english.DataTitle=Data folder
-english.DataDesc=Where Tanzeem keeps its database, settings, certificate, logs and backups.
+english.DataDesc=Where Hayyak keeps its database, settings, certificate, logs and backups.
 english.DataSub=Choose a local disk (SSD preferred). Daily backups go to the backups folder inside it.
 english.NetTitle=Network and administrator
-english.NetDesc=How users, kiosks and phones will reach Tanzeem.
+english.NetDesc=How users, kiosks and phones will reach Hayyak.
 english.NetSub=Leave the address empty to use this server's name. Visitors' phones must be able to open this address.
 english.Port=Port (443 for HTTPS, 80 for HTTP):
-english.Url=Public address (e.g. https://tanzeem.ksu.edu.sa):
+english.Url=Public address (e.g. https://hayyak.ksu.edu.sa):
 english.Admin=Administrator email:
 english.TlsTitle=HTTPS certificate (recommended)
 english.TlsDesc=Choose the university certificate (.pfx). Phone cameras, kiosks and sign-in need HTTPS. Leave empty for HTTP.
@@ -64,20 +64,20 @@ english.TlsFile=Certificate file (.pfx):
 english.PassTitle=Certificate password
 english.PassDesc=The password of the .pfx file.
 english.Pass=Password:
-english.Configuring=Configuring Tanzeem (service, firewall, daily backups)...
-english.Failed=Tanzeem was installed but could not be started. Details are in:
-english.Done=Tanzeem is ready.
-english.OpenSite=Open Tanzeem in the browser
+english.Configuring=Configuring Hayyak (service, firewall, daily backups)...
+english.Failed=Hayyak was installed but could not be started. Details are in:
+english.Done=Hayyak is ready.
+english.OpenSite=Open Hayyak in the browser
 english.AdminRequired=Please enter the administrator email.
 #if FileExists(AddBackslash(CompilerPath) + "Languages\Arabic.isl")
 arabic.DataTitle=مجلد البيانات
-arabic.DataDesc=هنا يحفظ تنظيم قاعدة البيانات والإعدادات والشهادة والسجلات والنسخ الاحتياطية.
+arabic.DataDesc=هنا يحفظ حيّاك قاعدة البيانات والإعدادات والشهادة والسجلات والنسخ الاحتياطية.
 arabic.DataSub=اختر قرصاً محلياً (يفضّل SSD). النسخ الاحتياطية اليومية تُحفظ في مجلد backups بداخله.
 arabic.NetTitle=الشبكة والمدير
-arabic.NetDesc=كيف سيصل المستخدمون والأكشاك والجوالات إلى تنظيم.
+arabic.NetDesc=كيف سيصل المستخدمون والأكشاك والجوالات إلى حيّاك.
 arabic.NetSub=اترك العنوان فارغاً لاستخدام اسم هذا الخادم. يجب أن تفتح جوالات الزوار هذا العنوان.
 arabic.Port=المنفذ (443 لـ HTTPS، و80 لـ HTTP):
-arabic.Url=العنوان العام (مثل https://tanzeem.ksu.edu.sa):
+arabic.Url=العنوان العام (مثل https://hayyak.ksu.edu.sa):
 arabic.Admin=بريد مدير النظام:
 arabic.TlsTitle=شهادة HTTPS (موصى بها)
 arabic.TlsDesc=اختر شهادة الجامعة (.pfx). كاميرا الجوال والأكشاك وتسجيل الدخول تحتاج HTTPS. اتركه فارغاً لـ HTTP.
@@ -85,10 +85,10 @@ arabic.TlsFile=ملف الشهادة (.pfx):
 arabic.PassTitle=كلمة مرور الشهادة
 arabic.PassDesc=كلمة مرور ملف .pfx.
 arabic.Pass=كلمة المرور:
-arabic.Configuring=جارٍ إعداد تنظيم (الخدمة، الجدار الناري، النسخ الاحتياطي اليومي)...
-arabic.Failed=ثُبّت تنظيم لكن تعذّر تشغيله. التفاصيل في:
-arabic.Done=تنظيم جاهز.
-arabic.OpenSite=فتح تنظيم في المتصفح
+arabic.Configuring=جارٍ إعداد حيّاك (الخدمة، الجدار الناري، النسخ الاحتياطي اليومي)...
+arabic.Failed=ثُبّت حيّاك لكن تعذّر تشغيله. التفاصيل في:
+arabic.Done=حيّاك جاهز.
+arabic.OpenSite=فتح حيّاك في المتصفح
 arabic.AdminRequired=أدخل بريد مدير النظام.
 #endif
 
@@ -96,17 +96,17 @@ arabic.AdminRequired=أدخل بريد مدير النظام.
 Source: "{#StageDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Registry]
-Root: HKLM; Subkey: "Software\Tanzeem"; ValueType: string; ValueName: "DataDir"; ValueData: "{code:GetDataDir}"; Flags: uninsdeletekey
+Root: HKLM; Subkey: "Software\Hayyak"; ValueType: string; ValueName: "DataDir"; ValueData: "{code:GetDataDir}"; Flags: uninsdeletekey
 
 [Icons]
-Name: "{autoprograms}\Tanzeem"; Filename: "{code:GetUrl}"
-Name: "{autoprograms}\Tanzeem command line"; Filename: "{cmd}"; Parameters: "/k cd /d ""{app}"" && tanzeem.cmd"
+Name: "{autoprograms}\Hayyak"; Filename: "{code:GetUrl}"
+Name: "{autoprograms}\Hayyak command line"; Filename: "{cmd}"; Parameters: "/k cd /d ""{app}"" && hayyak.cmd"
 
 [Run]
 Filename: "{code:GetUrl}"; Description: "{cm:OpenSite}"; Flags: shellexec postinstall skipifsilent nowait unchecked
 
 [UninstallRun]
-Filename: "{app}\node\node.exe"; Parameters: """{app}\setup\setup.mjs"" uninstall --app ""{app}"""; Flags: runhidden waituntilterminated; RunOnceId: "TanzeemUninstall"
+Filename: "{app}\node\node.exe"; Parameters: """{app}\setup\setup.mjs"" uninstall --app ""{app}"""; Flags: runhidden waituntilterminated; RunOnceId: "HayyakUninstall"
 
 [Code]
 var
@@ -124,14 +124,14 @@ end;
 
 procedure InitializeWizard;
 begin
-  if not RegQueryStringValue(HKLM, 'Software\Tanzeem', 'DataDir', PrevData) then
+  if not RegQueryStringValue(HKLM, 'Software\Hayyak', 'DataDir', PrevData) then
     PrevData := '';
-  Upgrade := (PrevData <> '') and FileExists(AddBackslash(PrevData) + 'tanzeem.env');
+  Upgrade := (PrevData <> '') and FileExists(AddBackslash(PrevData) + 'hayyak.env');
 
   DataPage := CreateInputDirPage(wpSelectDir, CustomMessage('DataTitle'), CustomMessage('DataDesc'), CustomMessage('DataSub'), False, '');
   DataPage.Add('');
   if PrevData <> '' then DataPage.Values[0] := PrevData
-  else DataPage.Values[0] := ParamOr('DATADIR', ExpandConstant('{commonappdata}\Tanzeem'));
+  else DataPage.Values[0] := ParamOr('DATADIR', ExpandConstant('{commonappdata}\Hayyak'));
 
   NetPage := CreateInputQueryPage(DataPage.ID, CustomMessage('NetTitle'), CustomMessage('NetDesc'), CustomMessage('NetSub'));
   NetPage.Add(CustomMessage('Port'), False);
@@ -196,8 +196,8 @@ var
   Code: Integer;
 begin
   Result := '';
-  if FileExists(ExpandConstant('{app}\tanzeem-service.exe')) then
-    Exec(ExpandConstant('{app}\tanzeem-service.exe'), 'stop', '', SW_HIDE, ewWaitUntilTerminated, Code);
+  if FileExists(ExpandConstant('{app}\hayyak-service.exe')) then
+    Exec(ExpandConstant('{app}\hayyak-service.exe'), 'stop', '', SW_HIDE, ewWaitUntilTerminated, Code);
 end;
 
 procedure CurStepChanged(CurStep: TSetupStep);

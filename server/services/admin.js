@@ -1,4 +1,4 @@
-// تنظيم — المستخدمون والأدوار ومصفوفة الصلاحيات والجلسات، الإعدادات (الهوية البصرية، الأمن، القوالب، الاحتفاظ)،
+// حيّاك — المستخدمون والأدوار ومصفوفة الصلاحيات والجلسات، الإعدادات (الهوية البصرية، الأمن، القوالب، الاحتفاظ)،
 // سجل التدقيق، البحث الشامل، ومسارات الدخول.
 import { one, all, run, tx } from '../db.js';
 import { fail, readJson } from '../http.js';
@@ -8,7 +8,7 @@ import { coerce } from '../../shared/resources.js';
 import { DEFAULT_TEMPLATES } from '../../shared/messages.js';
 
 export const BRANDING_DEFAULTS = {
-    name_ar: 'تنظيم', name_en: 'Tanzeem', tagline_ar: 'المنظومة الذكية لإدارة الفعاليات والزوار', tagline_en: 'Smart Events & Visitors Platform',
+    name_ar: 'حيّاك', name_en: 'Hayyak', tagline_ar: 'المنظومة الذكية لإدارة الفعاليات والزوار', tagline_en: 'Smart Events & Visitors Platform',
     slogan_ar: 'تكامل رقمي بمعايير وطنية', slogan_en: 'Digital integration to national standards',
     primary: '#0f6e56', accent: '#b8862b', sidebar: '#0b3b31', radius: 12, font: 'IBM Plex Sans Arabic', logo: null, default_lang: 'ar', calendar: 'both',
 };

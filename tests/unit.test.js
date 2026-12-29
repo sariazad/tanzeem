@@ -1,4 +1,4 @@
-// تنظيم — اختبارات الوحدات: الصلاحيات، التشفير ورموز QR، TOTP، التحقق من الحقول، رسم البطاقة.
+// حيّاك — اختبارات الوحدات: الصلاحيات، التشفير ورموز QR، TOTP، التحقق من الحقول، رسم البطاقة.
 import { describe, it, expect } from 'vitest';
 import { can, scopeOf, flatten, DEFAULT_ROLES, MODULES } from '../shared/permissions.js';
 import { coerce, normPhone, RESOURCES } from '../shared/resources.js';

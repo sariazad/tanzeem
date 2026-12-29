@@ -1,4 +1,4 @@
-// تنظيم — المجموعات: تجميع الزوار (وفد، دفعة طلاب، جهة) لإرسال الدعوات وتسجيل الحضور جماعياً.
+// حيّاك — المجموعات: تجميع الزوار (وفد، دفعة طلاب، جهة) لإرسال الدعوات وتسجيل الحضور جماعياً.
 import { h, icon, clear, debounce } from '../../core/dom.js';
 import { t, pick, opt, fmtNum } from '../../core/i18n.js';
 import { api, post, del } from '../../core/api.js';

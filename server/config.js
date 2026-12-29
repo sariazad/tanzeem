@@ -1,4 +1,4 @@
-// تنظيم — الإعدادات من البيئة (ومن ملف .env اختياري بجانب package.json أو في المجلد الأعلى على الخادم).
+// حيّاك — الإعدادات من البيئة (ومن ملف .env اختياري بجانب package.json أو في المجلد الأعلى على الخادم).
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -14,15 +14,16 @@ function loadEnv(file) {
         process.env[m[1]] = m[2].replace(/^(['"])(.*)\1$/, '$2');
     }
 }
-// TANZEEM_CONFIG: ملف الإعدادات الذي يكتبه مثبّت Windows (C:\ProgramData\Tanzeem\tanzeem.env)
-if (process.env.TANZEEM_CONFIG) loadEnv(process.env.TANZEEM_CONFIG);
+// HAYYAK_CONFIG: ملف الإعدادات الذي يكتبه مثبّت Windows (C:\ProgramData\Hayyak\hayyak.env). TANZEEM_CONFIG مقبول للتوافق.
+const cfgFile = process.env.HAYYAK_CONFIG || process.env.TANZEEM_CONFIG;
+if (cfgFile) loadEnv(cfgFile);
 loadEnv(path.join(ROOT, '.env'));
 loadEnv(path.join(ROOT, '..', '.env')); // على Serv00: ~/tanzeem/.env بجانب ~/tanzeem/app
 
 const env = process.env;
 export const config = {
     port: Number(env.PORT || 3000),
-    // HTTPS مباشرة من تنظيم (بلا Nginx/IIS): شهادة PFX أو زوج PEM. HTTP_REDIRECT_PORT يحوّل http إلى https.
+    // HTTPS مباشرة من حيّاك (بلا Nginx/IIS): شهادة PFX أو زوج PEM. HTTP_REDIRECT_PORT يحوّل http إلى https.
     tls: env.TLS_PFX || env.TLS_CERT ? { pfx: env.TLS_PFX || null, passphrase: env.TLS_PFX_PASSPHRASE || undefined, cert: env.TLS_CERT || null, key: env.TLS_KEY || null } : null,
     httpRedirectPort: Number(env.HTTP_REDIRECT_PORT || 0),
     host: env.HOST || '0.0.0.0',

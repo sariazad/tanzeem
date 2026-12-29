@@ -1,4 +1,4 @@
-// تنظيم — اختبارات خيار «دخول جديد كل يوم».
+// حيّاك — اختبارات خيار «دخول جديد كل يوم».
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { startServer, login, one, run } from './helpers.js';
 import { dayStart } from '../shared/day.js';

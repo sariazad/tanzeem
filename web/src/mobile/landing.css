@@ -1,4 +1,4 @@
-/* تنظيم — صفحة الفعالية والتسجيل التفاعلية */
+/* حيّاك — صفحة الفعالية والتسجيل التفاعلية */
 .lp { min-height: 100vh; position: relative; color: var(--text); --ink: #fff; --ink-2: rgba(255, 255, 255, .82); --glass: rgba(255, 255, 255, .12); --glass-b: rgba(255, 255, 255, .22); overflow-x: hidden; }
 .lp.on-light { --ink: #14201c; --ink-2: rgba(20, 32, 28, .72); --glass: rgba(255, 255, 255, .6); --glass-b: rgba(20, 32, 28, .1); }
 .lp.bg-animated { animation: lp-flow 16s ease infinite; }

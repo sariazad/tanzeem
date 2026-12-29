@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// تنظيم — Print Agent: خدمة خفيفة على جهاز الاستقبال أو الكشك. تتصل بالخادم عبر WebSocket وتستقبل أوامر الطباعة
+// حيّاك — Print Agent: خدمة خفيفة على جهاز الاستقبال أو الكشك. تتصل بالخادم عبر WebSocket وتستقبل أوامر الطباعة
 // وتطبعها على طابعة البطاقات: Zebra عبر الشبكة (ZPL على المنفذ 9100) أو طابعة النظام (lp/lpr) أو ملف للاختبار.
 //
 // التشغيل لأول مرة (ربط):  node agent.mjs --server https://tanzeem.example.sa --code 123456 --printer tcp://192.168.1.50:9100
@@ -98,6 +98,6 @@ function connect() {
     if (args.code) await pair();
     if (!conf.token) { console.error('الجهاز غير مربوط: شغّل مع --server و --code'); process.exit(1); }
     fs.writeFileSync(CONF, JSON.stringify(conf, null, 2), { mode: 0o600 });
-    log(`Tanzeem Print Agent ${VERSION} → ${conf.server} (${conf.printer || 'file'})`);
+    log(`Hayyak Print Agent ${VERSION} → ${conf.server} (${conf.printer || 'file'})`);
     connect();
 })().catch((e) => { console.error('✗', e.message); process.exit(1); });

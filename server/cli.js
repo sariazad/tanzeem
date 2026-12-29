@@ -1,4 +1,4 @@
-// تنظيم — أوامر الإدارة من سطر الأوامر:
+// حيّاك — أوامر الإدارة من سطر الأوامر:
 //   node server/cli.js admin <email> [الاسم]   مدير نظام (يسأل عن كلمة المرور؛ ADMIN_PASSWORD يتجاوز السؤال)
 //   node server/cli.js seed-demo               بيانات تجريبية على قاعدة فارغة
 //   node server/cli.js backup [مجلد]            نسخة احتياطية متسقة (VACUUM INTO) مع الاحتفاظ بآخر 14

@@ -1,4 +1,4 @@
-// تنظيم — طبقة الاتصال بالـ API: JSON، رأس CSRF، أخطاء موحّدة، وتنزيل الملفات.
+// حيّاك — طبقة الاتصال بالـ API: JSON، رأس CSRF، أخطاء موحّدة، وتنزيل الملفات.
 export class ApiError extends Error {
     constructor(status, body) { super(body?.error || `HTTP ${status}`); this.status = status; this.code = body?.error; this.errors = body?.errors || []; this.body = body; }
 }

@@ -1,4 +1,4 @@
-// تنظيم — رسم رمز QR كـ SVG (بلا اتصال خارجي).
+// حيّاك — رسم رمز QR كـ SVG (بلا اتصال خارجي).
 import QRCode from 'qrcode';
 import { h } from './dom.js';
 

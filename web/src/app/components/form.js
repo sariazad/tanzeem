@@ -1,4 +1,4 @@
-// تنظيم — نماذج مولّدة من تعريف الموارد، ونافذة إنشاء/تعديل موحّدة مع عرض أخطاء التحقق بجانب الحقول.
+// حيّاك — نماذج مولّدة من تعريف الموارد، ونافذة إنشاء/تعديل موحّدة مع عرض أخطاء التحقق بجانب الحقول.
 import { h, icon, readFileAsDataUrl } from '../../core/dom.js';
 import { t, opt, toLocalInput, fromLocalInput, pick } from '../../core/i18n.js';
 import { api } from '../../core/api.js';

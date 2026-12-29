@@ -1,4 +1,4 @@
-// تنظيم — موجّه HTTP صغير بلا اعتماديات: مسارات بمعاملات، قراءة JSON، أخطاء موحّدة.
+// حيّاك — موجّه HTTP صغير بلا اعتماديات: مسارات بمعاملات، قراءة JSON، أخطاء موحّدة.
 
 export class HttpError extends Error {
     constructor(status, code, extra = {}) {

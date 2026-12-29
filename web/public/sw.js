@@ -1,4 +1,4 @@
-// تنظيم — عامل الخدمة: يخزّن واجهات الكشك وتطبيق الجوال لتفتح دون اتصال (البيانات تبقى من الخادم).
+// حيّاك — عامل الخدمة: يخزّن واجهات الكشك وتطبيق الجوال لتفتح دون اتصال (البيانات تبقى من الخادم).
 const CACHE = 'tanzeem-v1';
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['/m', '/kiosk', '/favicon.svg']).catch(() => {}))); self.skipWaiting(); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k))))); self.clients.claim(); });

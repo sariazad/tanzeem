@@ -1,4 +1,4 @@
-# تنظيم — التنصيب الداخلي:  docker compose up -d   (انسخ .env.example إلى .env واضبط APP_SECRET و PUBLIC_URL)
+# حيّاك — التنصيب الداخلي:  docker compose up -d   (انسخ .env.example إلى .env واضبط APP_SECRET و PUBLIC_URL)
 # Nginx أمامه بشهادة الجهة (TLS)، والنظام لا يُعرض مباشرة للشبكة.
 services:
   app:

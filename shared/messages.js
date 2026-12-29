@@ -1,4 +1,4 @@
-// تنظيم — قوالب الرسائل الثنائية اللغة (قابلة للتعديل من الإعدادات). المتغيرات: {name} {event} {date} {time} {location} {link} {org}
+// حيّاك — قوالب الرسائل الثنائية اللغة (قابلة للتعديل من الإعدادات). المتغيرات: {name} {event} {date} {time} {location} {link} {org}
 
 export const DEFAULT_TEMPLATES = {
     invitation: {

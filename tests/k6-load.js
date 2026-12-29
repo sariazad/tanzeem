@@ -1,4 +1,4 @@
-// تنظيم — اختبار تحمّل k6 (على بيئة الاختبار الداخلية):
+// حيّاك — اختبار تحمّل k6 (على بيئة الاختبار الداخلية):
 //   k6 run -e BASE=https://tanzeem.internal -e DEVICE=tzd_xxx -e TOKENS=tokens.txt tests/k6-load.js
 // الهدف: 1000 تحقق/دقيقة لمدة 5 دقائق، p95 < 500ms، أخطاء < 1%.
 import http from 'k6/http';

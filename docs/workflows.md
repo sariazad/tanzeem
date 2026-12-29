@@ -24,7 +24,7 @@ stateDiagram-v2
 sequenceDiagram
     autonumber
     actor م as المنظم
-    participant ن as تنظيم (الخادم)
+    participant ن as حيّاك (الخادم)
     actor د as المدعو
     participant ك as الكشك
     participant ط as الطابعة

@@ -1,4 +1,4 @@
-// تنظيم — بيانات تجريبية واقعية: جهات، 5 فعاليات، 300 زائر، دعوات، زيارات، أجهزة، وسجلات حضور.
+// حيّاك — بيانات تجريبية واقعية: جهات، 5 فعاليات، 300 زائر، دعوات، زيارات، أجهزة، وسجلات حضور.
 import { one, all, run, tx } from './db.js';
 import { hashPassword, randomToken } from './security.js';
 import { defaultDesign } from '../shared/badge.js';

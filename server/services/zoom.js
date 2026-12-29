@@ -1,4 +1,4 @@
-// تنظيم — تكامل Zoom Events: سحب مسجّلي التذكرة الحضورية إلى فعالية في تنظيم، وإبلاغ زوم بالحضور عند مسح البطاقة.
+// حيّاك — تكامل Zoom Events: سحب مسجّلي التذكرة الحضورية إلى فعالية في تنظيم، وإبلاغ زوم بالحضور عند مسح البطاقة.
 // القواعد: زوم مصدر التسجيل؛ لا يُلغى إلا تسجيل أنشأه هذا التكامل؛ بريد التذكرة هو المستخدم في الإبلاغ؛ تعطّل زوم لا يوقف الدخول أبداً.
 import crypto from 'node:crypto';
 import { one, all, run } from '../db.js';
@@ -129,7 +129,7 @@ export function makeZoom(app) {
             for (const { ticket_id: id } of missing) saveQr(c, id, (await call(c, 'GET', `${evPath(c)}/tickets/${encodeURIComponent(id)}`)).qr_code_url);
         } catch (e) { app.log({ level: 'warn', msg: 'zoom.qr', error: String(e.message).slice(0, 200) }); }
     }
-    /** رمز زوم الممسوح ← اعتماد تنظيم لصاحب التذكرة. */
+    /** رمز زوم الممسوح ← اعتماد حيّاك لصاحب التذكرة. */
     function credentialFor(raw, eventId) {
         const key = zoomQrKey(raw);
         return key && one(db, `SELECT c.* FROM zoom_tickets t JOIN integrations i ON i.id = t.integration_id AND i.enabled = 1
@@ -225,7 +225,7 @@ export function makeZoom(app) {
         if (!c || !c.__enabled) return;
         const due = all(db, "SELECT * FROM zoom_checkins WHERE integration_id = ? AND status = 'pending' AND next_at <= ? ORDER BY id LIMIT ?", c.__id, Date.now(), BATCH);
         if (!due.length) return;
-        const body = { source: 'Tanzeem', attendees: due.map((d) => ({ email: d.email, action: 'check-in' })) };
+        const body = { source: 'Hayyak', attendees: due.map((d) => ({ email: d.email, action: 'check-in' })) };
         const errors = new Map();
         const paths = [`${evPath(c)}/attendee_action`];
         if (c.session_id) paths.push(`${evPath(c)}/sessions/${encodeURIComponent(c.session_id)}/attendee_action`);

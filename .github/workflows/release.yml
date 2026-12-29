@@ -1,5 +1,5 @@
-# تنظيم — بناء مثبّت Windows الكامل (يعمل دون إنترنت) واختباره على Windows Server حقيقي:
-#   tanzeem-<v>-windows-x64-setup.exe  (Node + تنظيم + الواجهة + Print Agent + خدمة Windows)
+# حيّاك — بناء مثبّت Windows الكامل (يعمل دون إنترنت) واختباره على Windows Server حقيقي:
+#   hayyak-<v>-windows-x64-setup.exe  (Node + حيّاك + الواجهة + Print Agent + خدمة Windows)
 # عند دفع وسم v* يُنشر في GitHub Releases. ويمكن تشغيله يدوياً (Actions ← release ← Run workflow).
 name: release
 
@@ -24,7 +24,7 @@ jobs:
         run: |
           $base = (node -p "require('./package.json').version").Trim()
           if ($env:GITHUB_REF_TYPE -eq 'tag') { $v = $env:GITHUB_REF_NAME -replace '^v','' } else { $v = "$base-$((git rev-parse --short HEAD).Trim())" }
-          "TANZEEM_VERSION=$v" >> $env:GITHUB_ENV; Write-Host "version: $v"
+          "HAYYAK_VERSION=$v" >> $env:GITHUB_ENV; Write-Host "version: $v"
       - name: Build installer
         shell: pwsh
         run: ./packaging/windows/build.ps1
@@ -43,14 +43,14 @@ jobs:
           $pw = ConvertTo-SecureString 'Test-Pfx-2026!' -AsPlainText -Force
           Export-PfxCertificate -Cert $c -FilePath C:\test.pfx -Password $pw | Out-Null
           $exe = (Get-ChildItem release\*.exe).FullName
-          $p = Start-Process $exe -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/DATADIR=C:\TanzeemData','/PORT=8443','/PUBLICURL=https://localhost:8443','/ADMIN=admin@ksu.edu.sa','/PFX=C:\test.pfx','/PFXPASS=Test-Pfx-2026!','/REDIRECTPORT=8080','/LOG=C:\tz-setup.log' -Wait -PassThru
-          Get-Content C:\TanzeemData\install.log
-          if ($p.ExitCode -ne 0) { Get-Content C:\tz-setup.log -Tail 50; throw "setup exit $($p.ExitCode)" }
-          $summary = Get-Content C:\TanzeemData\install-summary.txt -Raw
+          $p = Start-Process $exe -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/DATADIR=C:\HayyakData','/PORT=8443','/PUBLICURL=https://localhost:8443','/ADMIN=admin@ksu.edu.sa','/PFX=C:\test.pfx','/PFXPASS=Test-Pfx-2026!','/REDIRECTPORT=8080','/LOG=C:\hayyak-setup.log' -Wait -PassThru
+          Get-Content C:\HayyakData\install.log
+          if ($p.ExitCode -ne 0) { Get-Content C:\hayyak-setup.log -Tail 50; throw "setup exit $($p.ExitCode)" }
+          $summary = Get-Content C:\HayyakData\install-summary.txt -Raw
           $summary
           if ($summary -notmatch 'Temporary password: (\S+)') { throw 'no admin' }
           $tmp = $Matches[1]
-          Get-Service tanzeem | Format-List Name, Status, StartType
+          Get-Service hayyak | Format-List Name, Status, StartType
           # HTTPS + تحويل http
           curl.exe -skf https://127.0.0.1:8443/healthz; if ($LASTEXITCODE) { throw 'https health' }
           $r = curl.exe -s -o NUL -w '%{http_code}' http://127.0.0.1:8080/app
@@ -62,27 +62,27 @@ jobs:
           if ($login -notmatch '"mustChangePassword":true') { throw 'login failed' }
           # الواجهة مبنية ومرفقة
           if (((curl.exe -skf https://127.0.0.1:8443/login) -join "`n") -notmatch '<script') { throw 'ui missing' }
-          $secret = (Select-String -Path C:\TanzeemData\tanzeem.env -Pattern '^APP_SECRET=').Line
+          $secret = (Select-String -Path C:\HayyakData\hayyak.env -Pattern '^APP_SECRET=').Line
           # ترقية فوق النسخة الحالية: نفس السر، والمدير لا يُمس
           $p = Start-Process $exe -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/ADMIN=admin@ksu.edu.sa' -Wait -PassThru
           if ($p.ExitCode -ne 0) { throw "upgrade exit $($p.ExitCode)" }
-          if ((Select-String -Path C:\TanzeemData\tanzeem.env -Pattern '^APP_SECRET=').Line -ne $secret) { throw 'secret changed on upgrade' }
+          if ((Select-String -Path C:\HayyakData\hayyak.env -Pattern '^APP_SECRET=').Line -ne $secret) { throw 'secret changed on upgrade' }
           curl.exe -skf https://127.0.0.1:8443/healthz; if ($LASTEXITCODE) { throw 'health after upgrade' }
-          & 'C:\Program Files\Tanzeem\tanzeem-backup.cmd'
-          if (-not (Get-ChildItem C:\TanzeemData\backups\*.sqlite)) { Get-Content C:\TanzeemData\logs\backup.log; throw 'no backup' }
-          & 'C:\Program Files\Tanzeem\tanzeem.cmd' verify-audit
+          & 'C:\Program Files\Hayyak\hayyak-backup.cmd'
+          if (-not (Get-ChildItem C:\HayyakData\backups\*.sqlite)) { Get-Content C:\HayyakData\logs\backup.log; throw 'no backup' }
+          & 'C:\Program Files\Hayyak\hayyak.cmd' verify-audit
           # إلغاء التثبيت: تُزال الخدمة وتبقى البيانات
-          Start-Process 'C:\Program Files\Tanzeem\unins000.exe' -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES' -Wait
+          Start-Process 'C:\Program Files\Hayyak\unins000.exe' -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES' -Wait
           Start-Sleep 5
-          if (Get-Service tanzeem -ErrorAction SilentlyContinue) { throw 'service still installed' }
-          if (-not (Test-Path C:\TanzeemData\data\tanzeem.sqlite)) { throw 'data removed' }
+          if (Get-Service hayyak -ErrorAction SilentlyContinue) { throw 'service still installed' }
+          if (-not (Test-Path C:\HayyakData\data\tanzeem.sqlite)) { throw 'data removed' }
           Write-Host 'ALL GOOD'
       - name: Checksum
         shell: pwsh
         run: Get-ChildItem release\*.exe | ForEach-Object { "$((Get-FileHash $_ -Algorithm SHA256).Hash.ToLower())  $($_.Name)" } | Tee-Object release\SHA256SUMS.txt
       - uses: actions/upload-artifact@v4
         with:
-          name: tanzeem-windows
+          name: hayyak-windows
           path: release/*
           compression-level: 0
       - uses: softprops/action-gh-release@v2
@@ -90,5 +90,5 @@ jobs:
         with:
           files: release/*
           body: |
-            مثبّت تنظيم الكامل لـ **Windows Server 2019 / 2022 / 2025** يعمل دون إنترنت: `tanzeem-*-windows-x64-setup.exe`
+            مثبّت حيّاك الكامل لـ **Windows Server 2019 / 2022 / 2025** يعمل دون إنترنت: `hayyak-*-windows-x64-setup.exe`
             التفاصيل: docs/install-windows.md

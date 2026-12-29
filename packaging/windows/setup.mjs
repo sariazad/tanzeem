@@ -1,9 +1,9 @@
-// تنظيم — إعداد Windows بعد نسخ الملفات (يشغّله المثبّت بـ node.exe المرفق، بلا إنترنت):
-//   الإعدادات (tanzeem.env) ← الجدار الناري ← خدمة Windows (WinSW) ← انتظار التشغيل
+// حيّاك — إعداد Windows بعد نسخ الملفات (يشغّله المثبّت بـ node.exe المرفق، بلا إنترنت):
+//   الإعدادات (hayyak.env) ← الجدار الناري ← خدمة Windows (WinSW) ← انتظار التشغيل
 //   ← حساب المدير ← مهمة النسخ الاحتياطي اليومية ← ملخص التثبيت.
 // الاستخدام:
-//   node setup.mjs install --app "C:\Program Files\Tanzeem" --data "C:\ProgramData\Tanzeem" --port 443 --public-url https://tanzeem.ksu.edu.sa --admin a@ksu.edu.sa --pfx f.pfx --pfx-pass x
-//   node setup.mjs uninstall --app "C:\Program Files\Tanzeem"
+//   node setup.mjs install --app "C:\Program Files\Hayyak" --data "C:\ProgramData\Hayyak" --port 443 --public-url https://hayyak.ksu.edu.sa --admin a@ksu.edu.sa --pfx f.pfx --pfx-pass x
+//   node setup.mjs uninstall --app "C:\Program Files\Hayyak"
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -22,9 +22,9 @@ for (let i = 0; i < rest.length; i++) {
 const str = (v) => (v && v !== true ? String(v) : '');
 const APP = path.resolve(opt.app || path.join(path.dirname(new URL(import.meta.url).pathname.replace(/^\/(\w:)/, '$1')), '..'));
 const NODE = path.join(APP, 'node', 'node.exe');
-const SVC = path.join(APP, 'tanzeem-service.exe');
+const SVC = path.join(APP, 'hayyak-service.exe');
 const CLI = path.join(APP, 'app', 'server', 'cli.js');
-const say = (m) => console.log(`[tanzeem] ${m}`);
+const say = (m) => console.log(`[hayyak] ${m}`);
 const sh = (file, args, o = {}) => spawnSync(file, args, { encoding: 'utf8', windowsHide: true, timeout: o.timeout || 120_000, env: o.env || process.env });
 
 function readEnv(file) {
@@ -37,7 +37,7 @@ function readEnv(file) {
     return out;
 }
 function writeEnv(file, env) {
-    const lines = ['# Tanzeem server settings (written by the installer). Edit, then run: tanzeem restart', ...Object.entries(env).filter(([, v]) => v !== undefined && v !== '').map(([k, v]) => `${k}=${v}`)];
+    const lines = ['# Hayyak server settings (written by the installer). Edit, then run: hayyak restart', ...Object.entries(env).filter(([, v]) => v !== undefined && v !== '').map(([k, v]) => `${k}=${v}`)];
     fs.writeFileSync(file, `${lines.join('\r\n')}\r\n`);
 }
 const xmlEsc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -57,12 +57,12 @@ function health(port, tls, ms = 120_000) {
 }
 
 const service = (action) => (fs.existsSync(SVC) ? sh(SVC, [action], { timeout: 90_000 }) : { status: 1 });
-const serviceExists = () => sh('sc.exe', ['query', 'tanzeem']).status === 0;
+const serviceExists = () => sh('sc.exe', ['query', 'hayyak']).status === 0;
 
 async function install() {
-    const dataDir = path.resolve(str(opt.data) || 'C:\\ProgramData\\Tanzeem');
+    const dataDir = path.resolve(str(opt.data) || 'C:\\ProgramData\\Hayyak');
     for (const d of ['data', 'logs', 'backups']) fs.mkdirSync(path.join(dataDir, d), { recursive: true });
-    const envFile = path.join(dataDir, 'tanzeem.env');
+    const envFile = path.join(dataDir, 'hayyak.env');
     const prev = readEnv(envFile);
     const upgrade = Object.keys(prev).length > 0;
     const pfx = str(opt.pfx);
@@ -97,20 +97,20 @@ async function install() {
     say(`${upgrade ? 'upgrade' : 'install'}: config ${envFile}`);
 
     // الجدار الناري
-    sh('netsh', ['advfirewall', 'firewall', 'delete', 'rule', 'name=Tanzeem']);
+    sh('netsh', ['advfirewall', 'firewall', 'delete', 'rule', 'name=Hayyak']);
     const ports = [port, env.HTTP_REDIRECT_PORT].filter(Boolean).join(',');
-    sh('netsh', ['advfirewall', 'firewall', 'add', 'rule', 'name=Tanzeem', 'dir=in', 'action=allow', 'protocol=TCP', `localport=${ports}`]);
+    sh('netsh', ['advfirewall', 'firewall', 'add', 'rule', 'name=Hayyak', 'dir=in', 'action=allow', 'protocol=TCP', `localport=${ports}`]);
     say(`firewall: TCP ${ports}`);
 
     // الخدمة (WinSW): تبدأ مع Windows وتعيد التشغيل عند أي توقف
     const xml = `<service>
-  <id>tanzeem</id>
-  <name>Tanzeem (تنظيم)</name>
+  <id>hayyak</id>
+  <name>Hayyak (حيّاك)</name>
   <description>KSU events and visitors management platform</description>
   <executable>${xmlEsc(NODE)}</executable>
   <arguments>--max-old-space-size=1024 "${xmlEsc(path.join(APP, 'app', 'server', 'index.js'))}"</arguments>
   <workingdirectory>${xmlEsc(path.join(APP, 'app'))}</workingdirectory>
-  <env name="TANZEEM_CONFIG" value="${xmlEsc(envFile)}" />
+  <env name="HAYYAK_CONFIG" value="${xmlEsc(envFile)}" />
   <env name="NODE_NO_WARNINGS" value="1" />
   <startmode>Automatic</startmode>
   <delayedAutoStart>true</delayedAutoStart>
@@ -122,52 +122,52 @@ async function install() {
   <log mode="roll-by-size"><sizeThreshold>10240</sizeThreshold><keepFiles>10</keepFiles></log>
 </service>
 `;
-    fs.writeFileSync(path.join(APP, 'tanzeem-service.xml'), xml);
+    fs.writeFileSync(path.join(APP, 'hayyak-service.xml'), xml);
     if (serviceExists()) { service('stop'); service('uninstall'); }
     const inst = service('install');
     if (inst.status !== 0) throw new Error(`service install failed: ${inst.stderr || inst.stdout}`);
     service('start');
-    say('service: tanzeem started');
+    say('service: hayyak started');
 
-    // أوامر مساعدة: tanzeem.cmd (admin / backup / restore / restart / status / logs) والنسخ الاحتياطي اليومي
-    const logFile = path.join(dataDir, 'logs', 'tanzeem-service.out.log');
-    fs.writeFileSync(path.join(APP, 'tanzeem.cmd'), [
-        '@echo off', 'setlocal', `set "TANZEEM_CONFIG=${envFile}"`, 'set "NODE_NO_WARNINGS=1"',
+    // أوامر مساعدة: hayyak.cmd (admin / backup / restore / restart / status / logs) والنسخ الاحتياطي اليومي
+    const logFile = path.join(dataDir, 'logs', 'hayyak-service.out.log');
+    fs.writeFileSync(path.join(APP, 'hayyak.cmd'), [
+        '@echo off', 'setlocal', `set "HAYYAK_CONFIG=${envFile}"`, 'set "NODE_NO_WARNINGS=1"',
         `if /i "%~1"=="restart" ( "${SVC}" restart & goto :eof )`,
         `if /i "%~1"=="status" ( "${SVC}" status & goto :eof )`,
         `if /i "%~1"=="logs" ( powershell -NoProfile -Command "Get-Content -Tail 100 -Wait '${logFile}'" & goto :eof )`,
         `"${NODE}" "${CLI}" %*`, '',
     ].join('\r\n'));
-    fs.writeFileSync(path.join(APP, 'tanzeem-backup.cmd'), `@echo off\r\nset "TANZEEM_CONFIG=${envFile}"\r\nset "NODE_NO_WARNINGS=1"\r\n"${NODE}" "${CLI}" backup "${path.join(dataDir, 'backups')}" >> "${path.join(dataDir, 'logs', 'backup.log')}" 2>&1\r\n`);
-    sh('schtasks', ['/Create', '/F', '/TN', 'Tanzeem Backup', '/SC', 'DAILY', '/ST', '02:30', '/RU', 'SYSTEM', '/RL', 'HIGHEST', '/TR', `"${path.join(APP, 'tanzeem-backup.cmd')}"`]);
+    fs.writeFileSync(path.join(APP, 'hayyak-backup.cmd'), `@echo off\r\nset "HAYYAK_CONFIG=${envFile}"\r\nset "NODE_NO_WARNINGS=1"\r\n"${NODE}" "${CLI}" backup "${path.join(dataDir, 'backups')}" >> "${path.join(dataDir, 'logs', 'backup.log')}" 2>&1\r\n`);
+    sh('schtasks', ['/Create', '/F', '/TN', 'Hayyak Backup', '/SC', 'DAILY', '/ST', '02:30', '/RU', 'SYSTEM', '/RL', 'HIGHEST', '/TR', `"${path.join(APP, 'hayyak-backup.cmd')}"`]);
     say('backup: daily 02:30 -> backups (keep 14)');
 
     const ok = await health(port, tls);
     if (!ok) {
-        const log = path.join(dataDir, 'logs', 'tanzeem-service.err.log');
-        throw new Error(`Tanzeem did not start on port ${port}. ${fs.existsSync(log) ? fs.readFileSync(log, 'utf8').slice(-1500) : ''}`);
+        const log = path.join(dataDir, 'logs', 'hayyak-service.err.log');
+        throw new Error(`Hayyak did not start on port ${port}. ${fs.existsSync(log) ? fs.readFileSync(log, 'utf8').slice(-1500) : ''}`);
     }
     say(`running: ${env.PUBLIC_URL}`);
     if (env.HTTP_REDIRECT_PORT) {
-        const err = path.join(dataDir, 'logs', 'tanzeem-service.out.log');
+        const err = path.join(dataDir, 'logs', 'hayyak-service.out.log');
         await new Promise((r) => setTimeout(r, 1500));
         if (fs.existsSync(err) && /http redirect port \d+: EADDRINUSE/.test(fs.readFileSync(err, 'utf8').slice(-4000))) say(`WARNING: port ${env.HTTP_REDIRECT_PORT} is used by another program (often IIS), so http:// does not redirect to https://. HTTPS works normally.`);
     }
 
     let adminText = '';
     if (str(opt.admin)) {
-        const r = sh(NODE, [CLI, 'admin', str(opt.admin)], { timeout: 60_000, env: { ...process.env, TANZEEM_CONFIG: envFile, ADMIN_GENERATE: '1', NODE_NO_WARNINGS: '1' } });
+        const r = sh(NODE, [CLI, 'admin', str(opt.admin)], { timeout: 60_000, env: { ...process.env, HAYYAK_CONFIG: envFile, ADMIN_GENERATE: '1', NODE_NO_WARNINGS: '1' } });
         adminText = (r.stdout || '').trim();
         if (r.status !== 0) say(`admin: ${r.stderr}`);
     }
     const lines = [
-        `Tanzeem ${upgrade ? 'upgraded' : 'installed'} - ${new Date().toISOString()}`,
+        `Hayyak ${upgrade ? 'upgraded' : 'installed'} - ${new Date().toISOString()}`,
         `URL: ${env.PUBLIC_URL}`,
         `Data: ${dataDir}`,
         `Config: ${envFile}`,
         adminText ? `\nAdmin account:\n${adminText}` : '',
-        `\nCommands: "${path.join(APP, 'tanzeem.cmd')}" admin <email> | backup <dir> | restore <file> | restart | status | logs`,
-        'Keep APP_SECRET in tanzeem.env safe: without it, encrypted data and issued QR codes cannot be recovered.',
+        `\nCommands: "${path.join(APP, 'hayyak.cmd')}" admin <email> | backup <dir> | restore <file> | restart | status | logs`,
+        'Keep APP_SECRET in hayyak.env safe: without it, encrypted data and issued QR codes cannot be recovered.',
     ];
     // المثبّت يقرأ الملخص بترميز Windows (ANSI)، فنُبقيه ASCII
     const ascii = lines.join('\r\n').replace(/[\u2013\u2014]/g, '-').replace(/[^\x00-\x7f]/g, '');
@@ -178,8 +178,8 @@ async function install() {
 
 function uninstall() {
     if (serviceExists()) { service('stop'); service('uninstall'); }
-    sh('netsh', ['advfirewall', 'firewall', 'delete', 'rule', 'name=Tanzeem']);
-    sh('schtasks', ['/Delete', '/F', '/TN', 'Tanzeem Backup']);
+    sh('netsh', ['advfirewall', 'firewall', 'delete', 'rule', 'name=Hayyak']);
+    sh('schtasks', ['/Delete', '/F', '/TN', 'Hayyak Backup']);
     say('service, firewall rule and backup task removed (data kept)');
 }
 
@@ -189,6 +189,6 @@ try {
     else if (cmd === 'stop') { if (serviceExists()) service('stop'); }
     else { console.error('usage: setup.mjs install|uninstall|stop ...'); process.exit(2); }
 } catch (e) {
-    console.error(`[tanzeem] ERROR: ${e.message}`);
+    console.error(`[hayyak] ERROR: ${e.message}`);
     process.exit(1);
 }

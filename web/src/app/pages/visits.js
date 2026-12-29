@@ -1,4 +1,4 @@
-// تنظيم — الزيارات الرسمية والوفود: دورة الاعتماد (طلب ← اعتماد ← إصدار تصريح ← دخول ← خروج)، المشاركون، وعرض التقويم.
+// حيّاك — الزيارات الرسمية والوفود: دورة الاعتماد (طلب ← اعتماد ← إصدار تصريح ← دخول ← خروج)، المشاركون، وعرض التقويم.
 import { h, icon, clear, debounce } from '../../core/dom.js';
 import { t, fmtDate, fmtTime, fmtDateTime, pick, opt, fmtNum } from '../../core/i18n.js';
 import { api, post } from '../../core/api.js';

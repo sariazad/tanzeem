@@ -1,4 +1,4 @@
-// Tanzeem — English strings. Every visible UI string lives here (no hard-coded text in code).
+// Hayyak — English strings. Every visible UI string lives here (no hard-coded text in code).
 export default {
     common: {
         sep: ', ', other_lang: 'ع', 
@@ -269,7 +269,7 @@ export default {
         new_key: 'New key', no_keys: 'No keys', prefix: 'Prefix', last_used: 'Last used', revoked: 'Revoked', active: 'Active', revoke: 'Revoke', revoke_confirm: 'The key stops working immediately. Continue?',
         key_created: 'Key created', key_once: 'Copy the key now; it will not be shown again.',
         oidc_hint: 'For SAML 2.0 use an identity broker (e.g. Keycloak) and connect it here via OIDC. Redirect URI:', sms_hint: 'Generic HTTP adapter for local SMS providers: variables {to}, {message} and {sender}.',
-        calendar_hint: 'ICS feed of published events and approved visits; subscribe from Outlook/Exchange or Google Calendar.', webhook_hint: 'Each delivery is signed with HMAC-SHA256 in X-Tanzeem-Signature and retried automatically.',
+        calendar_hint: 'ICS feed of published events and approved visits; subscribe from Outlook/Exchange or Google Calendar.', webhook_hint: 'Each delivery is signed with HMAC-SHA256 in X-Hayyak-Signature and retried automatically.',
         k_oidc: 'Single sign-on (SSO)', k_ldap: 'Active Directory', k_calendar: 'Calendar', k_smtp: 'Email (SMTP)', k_sms: 'SMS', k_webhook: 'Webhooks', k_ai: 'Artificial intelligence', k_printers: 'Printers',
         d_oidc: 'OIDC — SAML via a broker', d_ldap: 'Staff sign-in and directory search', d_calendar: 'Exchange / Google via ICS', d_smtp: 'Invitations and reports', d_sms: 'Swappable provider', d_webhook: 'Outgoing events to other systems',
         d_ai: 'Swappable, on-premises provider', d_printers: 'Printers are managed as devices with the Print Agent',

@@ -1,4 +1,4 @@
-// تنظيم — اختبارات المتصفح للتدفقات الحرجة. محلياً بمتصفح النظام: CHROME_PATH=/usr/bin/google-chrome npx playwright test
+// حيّاك — اختبارات المتصفح للتدفقات الحرجة. محلياً بمتصفح النظام: CHROME_PATH=/usr/bin/google-chrome npx playwright test
 import { defineConfig } from '@playwright/test';
 
 const PORT = 4567;

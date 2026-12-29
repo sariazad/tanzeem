@@ -1,4 +1,4 @@
-// تنظيم — التشفير: كلمات المرور، الرموز، تشفير الحقول الحساسة، TOTP، وتوقيع رموز QR.
+// حيّاك — التشفير: كلمات المرور، الرموز، تشفير الحقول الحساسة، TOTP، وتوقيع رموز QR.
 import crypto from 'node:crypto';
 
 export const sha256 = (v) => crypto.createHash('sha256').update(String(v)).digest('hex');

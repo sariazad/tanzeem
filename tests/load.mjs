@@ -1,4 +1,4 @@
-// تنظيم — اختبار تحمّل ذروة الدخول: مسح رموز QR متزامن (الهدف: 1000 تحقق/دقيقة وزمن p95 أقل من 500ms).
+// حيّاك — اختبار تحمّل ذروة الدخول: مسح رموز QR متزامن (الهدف: 1000 تحقق/دقيقة وزمن p95 أقل من 500ms).
 // محلياً: node tests/load.mjs   |   على خادم: BASE=https://… TOKEN_FILE=tokens.txt DEVICE=tzd_… node tests/load.mjs
 import { startServer, login } from './helpers.js';
 

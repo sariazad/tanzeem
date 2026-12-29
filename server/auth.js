@@ -1,4 +1,4 @@
-// تنظيم — الهوية: جلسات على الخادم (قابلة للإلغاء فوراً)، قفل بعد المحاولات الفاشلة، تحقق ثنائي TOTP،
+// حيّاك — الهوية: جلسات على الخادم (قابلة للإلغاء فوراً)، قفل بعد المحاولات الفاشلة، تحقق ثنائي TOTP،
 // Active Directory عبر LDAP، والدخول الموحّد عبر OIDC (وSAML من خلال وسيط مثل Keycloak).
 import crypto from 'node:crypto';
 import { one, all, run } from './db.js';
@@ -133,7 +133,7 @@ export function makeAuth(app) {
         const a = ctx.actor;
         const secret = newTotpSecret();
         run(db, 'UPDATE users SET mfa_secret = ?, mfa_enabled = 0 WHERE id = ?', app.encrypt(secret), a.userId);
-        const issuer = encodeURIComponent(app.getSetting('branding', {}).name_en || 'Tanzeem');
+        const issuer = encodeURIComponent(app.getSetting('branding', {}).name_en || 'Hayyak');
         return { secret, uri: `otpauth://totp/${issuer}:${encodeURIComponent(a.user.email)}?secret=${secret}&issuer=${issuer}&digits=6&period=30` };
     }
 

@@ -1,4 +1,4 @@
-// تنظيم — الصفحة الرئيسية: مدخل للوحة التحكم وتطبيق المشارك والكشك.
+// حيّاك — الصفحة الرئيسية: مدخل للوحة التحكم وتطبيق المشارك والكشك.
 import '../core/style.css';
 import { h, icon, clear } from '../core/dom.js';
 import { t, setLang, getLang, pick } from '../core/i18n.js';

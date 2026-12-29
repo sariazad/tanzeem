@@ -1,4 +1,4 @@
-// تنظيم — التكاملات: الهوية الموحدة (SSO/OIDC)، Active Directory، التقويم، الطابعات، البريد والرسائل النصية، Webhooks، الذكاء الاصطناعي، ومفاتيح API.
+// حيّاك — التكاملات: الهوية الموحدة (SSO/OIDC)، Active Directory، التقويم، الطابعات، البريد والرسائل النصية، Webhooks، الذكاء الاصطناعي، ومفاتيح API.
 // لكل تكامل: الحالة وآخر مزامنة، زر «اختبار الاتصال»، وسجل الأخطاء.
 import { h, icon, clear } from '../../core/dom.js';
 import { t, fmtDateTime, fmtAgo, pick } from '../../core/i18n.js';
@@ -10,7 +10,7 @@ const ICON = { oidc: 'key', ldap: 'users', calendar: 'calendar', smtp: 'mail', s
 const SPEC = {
     oidc: [['label', 'text'], ['issuer', 'url'], ['client_id', 'text'], ['client_secret', 'secret'], ['scope', 'text', 'openid email profile'], ['default_role', 'role']],
     ldap: [['url', 'url', 'ldaps://dc.example.local:636'], ['bind_dn', 'text', 'CN=svc-tanzeem,OU=Service,DC=example,DC=local'], ['bind_password', 'secret'], ['base_dn', 'text', 'DC=example,DC=local'], ['user_filter', 'text', '(sAMAccountName={u})'], ['domain', 'text'], ['default_role', 'role'], ['insecure_tls', 'bool']],
-    smtp: [['host', 'text'], ['port', 'number', '587'], ['user', 'text'], ['password', 'secret'], ['from', 'text', 'Tanzeem <no-reply@example.sa>'], ['insecure_tls', 'bool']],
+    smtp: [['host', 'text'], ['port', 'number', '587'], ['user', 'text'], ['password', 'secret'], ['from', 'text', 'Hayyak <no-reply@example.sa>'], ['insecure_tls', 'bool']],
     sms: [['provider', 'select', ['log', 'http']], ['url', 'url', 'https://sms.example.sa/api/send'], ['method', 'select', ['POST', 'GET']], ['content_type', 'text', 'application/json'], ['auth_header', 'text', 'Authorization'], ['auth_prefix', 'text', 'Bearer '], ['api_key', 'secret'], ['sender', 'text'], ['body_template', 'textarea', '{"to":"{to}","message":"{message}","sender":"{sender}"}']],
     calendar: [],
     zoom: [['account_id', 'text'], ['client_id', 'text'], ['client_secret', 'secret'], ['webhook_secret', 'secret'], ['zoom_event_id', 'text'], ['ticket_type_id', 'text'], ['session_id', 'text'], ['event_id', 'event'], ['send_card', 'bool']],

@@ -1,4 +1,4 @@
-// تنظيم — لوحة التحكم: مؤشرات لحظية، الدخول والخروج بالساعة، أحدث العمليات، التنبيهات، والفعاليات القادمة.
+// حيّاك — لوحة التحكم: مؤشرات لحظية، الدخول والخروج بالساعة، أحدث العمليات، التنبيهات، والفعاليات القادمة.
 import { h, icon, clear } from '../../core/dom.js';
 import { t, fmtNum, fmtPct, fmtDate, fmtTime, fmtAgo, pick, opt } from '../../core/i18n.js';
 import { api } from '../../core/api.js';

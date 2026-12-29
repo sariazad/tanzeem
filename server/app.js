@@ -1,4 +1,4 @@
-// تنظيم — الخادم: HTTP + WebSocket في عملية واحدة، SQLite تحفظ كل شيء. يُنشأ من createApp() (والاختبارات تستعمله مباشرة).
+// حيّاك — الخادم: HTTP + WebSocket في عملية واحدة، SQLite تحفظ كل شيء. يُنشأ من createApp() (والاختبارات تستعمله مباشرة).
 import http from 'node:http';
 import https from 'node:https';
 import fs from 'node:fs';
@@ -41,6 +41,15 @@ const PAGES = [
 export function createApp(opts = {}) {
     const cfg = { ...defaultConfig, ...opts };
     const db = openDb(cfg.dbFile);
+    // تغيير اسم المنتج (تنظيم ← حيّاك): يُحدَّث الاسم المحفوظ فقط إن كان الاسم الافتراضي القديم، لا اسماً اختارته الجهة
+    {
+        const b = getSetting(db, 'branding', null);
+        if (b && (b.name_ar === 'تنظيم' || b.name_en === 'Tanzeem')) {
+            if (b.name_ar === 'تنظيم') b.name_ar = 'حيّاك';
+            if (b.name_en === 'Tanzeem') b.name_en = 'Hayyak';
+            setSetting(db, 'branding', b);
+        }
+    }
     const k = deriveKeys(cfg.secret);
     const limited = rateLimiter();
     const log = opts.log || ((o) => process.stdout.write(JSON.stringify({ t: new Date().toISOString(), ...o }) + '\n'));
@@ -229,7 +238,7 @@ export function createApp(opts = {}) {
     };
 }
 
-export const VERSION = '1.3.0';
+export const VERSION = '1.4.0';
 
 /** القيم الأساسية عند أول تشغيل: الأدوار، القالب الافتراضي للبطاقة، والهوية. */
 function bootstrap(app) {

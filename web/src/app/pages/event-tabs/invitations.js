@@ -1,4 +1,4 @@
-// تنظيم — الدعوات: إرسال بالبريد أو SMS، اختيار المستلمين (أفراد / مجموعات / Excel / Active Directory)، تتبع الحالة، إعادة الإرسال، والتذكير المجدول.
+// حيّاك — الدعوات: إرسال بالبريد أو SMS، اختيار المستلمين (أفراد / مجموعات / Excel / Active Directory)، تتبع الحالة، إعادة الإرسال، والتذكير المجدول.
 import { h, icon, debounce } from '../../../core/dom.js';
 import { t, fmtNum, fmtDateTime, pick, opt, fromLocalInput } from '../../../core/i18n.js';
 import { api, post } from '../../../core/api.js';

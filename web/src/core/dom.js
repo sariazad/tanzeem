@@ -1,4 +1,4 @@
-// تنظيم — أدوات DOM: إنشاء العناصر بأمان (textContent دائماً)، وأيقونات خطية بسيطة.
+// حيّاك — أدوات DOM: إنشاء العناصر بأمان (textContent دائماً)، وأيقونات خطية بسيطة.
 
 /** h('div.card#x', {attrs, on:{click}}, ...children) */
 export function h(tag, attrs, ...children) {

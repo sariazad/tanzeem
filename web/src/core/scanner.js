@@ -1,4 +1,4 @@
-// تنظيم — مسح QR بالكاميرا: BarcodeDetector إن وُجد، وإلا jsQR. يعمل أيضاً مع الماسحات اليدوية (لوحة مفاتيح) عبر حقل الإدخال.
+// حيّاك — مسح QR بالكاميرا: BarcodeDetector إن وُجد، وإلا jsQR. يعمل أيضاً مع الماسحات اليدوية (لوحة مفاتيح) عبر حقل الإدخال.
 import { h } from './dom.js';
 
 export async function startScanner(container, onCode, { facing = 'environment' } = {}) {

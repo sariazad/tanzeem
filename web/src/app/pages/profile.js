@@ -1,4 +1,4 @@
-// تنظيم — الملف الشخصي: اللغة، تغيير كلمة المرور، والتحقق الثنائي (TOTP).
+// حيّاك — الملف الشخصي: اللغة، تغيير كلمة المرور، والتحقق الثنائي (TOTP).
 import { h, icon, clear } from '../../core/dom.js';
 import { t, setLang, getLang, opt } from '../../core/i18n.js';
 import { api, post } from '../../core/api.js';

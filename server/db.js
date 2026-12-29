@@ -1,4 +1,4 @@
-// تنظيم — قاعدة بيانات SQLite المدمجة في Node (node:sqlite): لا شيء يحتاج بناءً على الخادم.
+// حيّاك — قاعدة بيانات SQLite المدمجة في Node (node:sqlite): لا شيء يحتاج بناءً على الخادم.
 import fs from 'node:fs';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';

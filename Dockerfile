@@ -1,4 +1,4 @@
-# تنظيم — صورة الإنتاج للتنصيب الداخلي (On-Prem). عملية واحدة، قاعدة SQLite في مجلد /data.
+# حيّاك — صورة الإنتاج للتنصيب الداخلي (On-Prem). عملية واحدة، قاعدة SQLite في مجلد /data.
 FROM node:22-alpine AS build
 WORKDIR /src
 COPY package.json package-lock.json ./

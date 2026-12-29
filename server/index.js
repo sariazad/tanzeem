@@ -1,4 +1,4 @@
-// تنظيم — تشغيل الخادم:  node server/index.js   (PORT, HOST, DATA_DIR, APP_SECRET, PUBLIC_URL في .env أو TANZEEM_CONFIG)
+// حيّاك — تشغيل الخادم:  node server/index.js   (PORT, HOST, DATA_DIR, APP_SECRET, PUBLIC_URL في .env أو TANZEEM_CONFIG)
 import http from 'node:http';
 import { config } from './config.js';
 import { createApp } from './app.js';

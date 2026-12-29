@@ -1,4 +1,4 @@
-// تنظيم — قائمة الفعاليات: الحالة ونسبة الحضور بشريط تقدم، فلاتر، تصدير.
+// حيّاك — قائمة الفعاليات: الحالة ونسبة الحضور بشريط تقدم، فلاتر، تصدير.
 import { h, icon } from '../../core/dom.js';
 import { t, fmtNum, fmtDate, fmtTime, pick, opt } from '../../core/i18n.js';
 import { badge, progress } from '../../core/ui.js';

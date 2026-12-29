@@ -1,5 +1,5 @@
 #!/bin/sh
-# تنظيم — تثبيت نسخة جديدة على Serv00. GitHub Actions يرفعها إلى ~/tanzeem/app.new (الكود + الواجهة مبنية) ثم يشغّل هذا السكربت.
+# حيّاك — تثبيت نسخة جديدة على Serv00. GitHub Actions يرفعها إلى ~/tanzeem/app.new (الكود + الواجهة مبنية) ثم يشغّل هذا السكربت.
 # البيانات في ~/tanzeem/data ولا تُمس. نسخة احتياطية قبل كل تحديث.
 set -eu
 BASE="$HOME/tanzeem"
@@ -33,7 +33,7 @@ BACKUP="cd $BASE/app && DATA_DIR=$BASE/data NODE_NO_WARNINGS=1 node server/cli.j
 PORT=$(grep -E '^PORT=' "$BASE/.env" | cut -d= -f2)
 for i in 1 2 3 4 5 6 7 8 9 10 11 12; do
     if fetch -q -T 3 -o /dev/null "http://127.0.0.1:$PORT/healthz" 2>/dev/null || curl -sf -m 3 -o /dev/null "http://127.0.0.1:$PORT/healthz" 2>/dev/null; then
-        echo "✔ تنظيم يعمل على المنفذ $PORT"
+        echo "✔ حيّاك يعمل على المنفذ $PORT"
         exit 0
     fi
     sleep 1

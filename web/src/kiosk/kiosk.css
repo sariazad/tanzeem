@@ -1,4 +1,4 @@
-/* تنظيم — واجهة الكشك: لمس، أزرار كبيرة، تباين عالٍ (WCAG AA)، ملء الشاشة. */
+/* حيّاك — واجهة الكشك: لمس، أزرار كبيرة، تباين عالٍ (WCAG AA)، ملء الشاشة. */
 html, body { overflow: hidden; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
 .k-shell { min-height: 100vh; display: flex; flex-direction: column; background: var(--bg); font-size: 18px; }
 .k-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 28px; background: var(--sidebar); color: #fff; }

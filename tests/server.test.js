@@ -1,4 +1,4 @@
-// تنظيم — اختبارات تكامل الـ API على خادم حقيقي: الرحلة الكاملة لمعايير القبول + الأمن والصلاحيات + سجل التدقيق.
+// حيّاك — اختبارات تكامل الـ API على خادم حقيقي: الرحلة الكاملة لمعايير القبول + الأمن والصلاحيات + سجل التدقيق.
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { WebSocket } from 'ws';
 import { startServer, client, login, PASS, one, run, totp } from './helpers.js';
